@@ -1,0 +1,27 @@
+/* Êm · Token thiết kế: màu, bóng đổ, nhịp chuyển động (giữ tên biến --red* = ngọc bích, --gold* = vàng mật) */
+:root{
+  /* thương hiệu (giữ tên biến cũ để app.js không phải sửa) */
+  --red:#1F4D42;--red-2:#2E6A5B;--red-dk:#123A31;
+  --gold:#C9953C;--gold-2:#E8C77A;--gold-bg:#F8EBCB;
+  /* nền & chữ */
+  --cream:#F6F2E9;--cream-2:#FBF8F2;--card:#FFFFFF;
+  --ink:#1D2A26;--ink-2:#46544E;--ink-3:#62706A;
+  --line:#DDD8C8;--line-2:#ECE8DB;
+  /* trạng thái */
+  --green:#12794B;--green-bg:#E4F3EA;
+  --amber:#8F5A00;--amber-bg:#FFF3DC;
+  --red-x:#C62828;--red-x-bg:#FDECEC;
+  --blue:#1B5E8F;--blue-bg:#EDF4FA;
+  --grad:linear-gradient(125deg,#DCEBDF 0%,#F3EBD3 58%,#F6DCCB 100%);
+  --grad-pri:linear-gradient(135deg,#2E6A5B 0%,#1F4D42 100%);
+  /* chiều sâu */
+  --shadow:0 1px 2px rgba(18,58,49,.06),0 10px 28px -14px rgba(18,58,49,.22);
+  --shadow-lg:0 2px 4px rgba(18,58,49,.08),0 22px 48px -18px rgba(18,58,49,.35);
+  --ring:0 0 0 3px rgba(201,149,60,.45);
+  /* hình khối & chuyển động */
+  --sb:248px;--r:16px;--r-sm:11px;
+  --t-fast:.14s;--t-med:.22s;--ease:cubic-bezier(.2,.7,.2,1);
+  --f-serif:'Lora','Be Vietnam Pro',Georgia,serif;
+  --f-sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}

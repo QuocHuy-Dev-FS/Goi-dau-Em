@@ -1,0 +1,20 @@
+/* Êm · Nền tảng: reset, chữ, biểu tượng */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 var(--f-sans);color:var(--ink);background:var(--cream);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background-image:radial-gradient(900px 420px at 100% -80px,rgba(232,199,122,.22),transparent 70%),radial-gradient(700px 380px at 0% 100%,rgba(46,106,91,.08),transparent 70%);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:var(--red-2)}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h1{font:700 28px/1.2 var(--f-serif);color:var(--red);letter-spacing:-.01em}
+h2{font:700 19px/1.25 var(--f-serif);color:var(--red)}
+h3{font-size:15px;font-weight:700}
+p{margin:0 0 .7em}
+.mini{font-size:12.5px;color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.no-print{}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+svg.ic.sm{width:14px;height:14px;vertical-align:-2px}
+::selection{background:var(--gold-bg);color:var(--red-dk)}
+

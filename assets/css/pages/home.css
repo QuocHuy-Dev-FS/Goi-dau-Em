@@ -1,0 +1,38 @@
+/* Trang Hôm nay: khối chào, lưới lối tắt */
+.bangiao{position:relative;overflow:hidden;background:var(--grad);border:1px solid rgba(31,77,66,.12);border-radius:20px;padding:24px 26px;margin:0 0 18px;color:var(--red-dk)}
+.bangiao:after{content:'';position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);pointer-events:none}
+.bangiao h2{color:var(--red-dk);font-size:24px}
+.bangiao p{margin:.35em 0 0;color:#2F4A42}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 16px}
+.menu-grid .cap{grid-column:1/-1;margin:6px 0 0}
+.menu-card{display:flex;gap:12px;align-items:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;min-height:60px;font-weight:600;color:var(--red);box-shadow:var(--shadow);transition:border-color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
+.menu-card small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+.mc-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:var(--gold-bg);color:var(--red-dk)}
+.mc-ic svg.ic{width:20px;height:20px}
+a.btn{text-decoration:none}
+a.btn.pri{color:#fff}
+
+/* biểu đồ cột: số chỗ còn trống theo giờ (một chuỗi dữ liệu, số ghi ngay trên cột) */
+.hc-sub{margin:0 0 8px;font-size:12px;color:var(--ink-3)}
+.hc{display:flex;gap:2px;overflow-x:auto}
+.hc-col{flex:1 0 24px;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink)}
+.hc-col:hover,.hc-col:focus-visible{background:var(--cream)}
+.hc-col:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.hc-plot{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:122px;border-bottom:1px solid var(--line)}
+.hc-plot b{font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums}
+.hc-plot i{display:block;width:70%;max-width:24px;border-radius:4px 4px 0 0;background:var(--red-2)}
+.hc-x{font-size:11px;color:var(--ink-3);text-align:center;font-variant-numeric:tabular-nums}
+.hc-col.past b,.hc-col.past .hc-x{color:var(--ink-3);font-weight:500}
+.hc-col.past i{background:#C4CBC6}
+.hc-col.now .hc-x{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.hc-col.full b{color:var(--red-x)}
+.hc-col.full i{background:var(--red-x)}
+.hc-read{margin:10px 0 4px;font-size:13px;color:var(--ink-2);min-height:2.9em}
+.hc-tb summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px;color:var(--red)}
+.hc-tb summary:before{content:'▸'}
+.hc-tb[open] summary:before{content:'▾'}
+.hc-tb td:first-child,.hc-tb th:first-child{white-space:nowrap}
+.hc-tb .hc-het{background:var(--red-x-bg)}
+
+/* hai thẻ lịch + biểu đồ: xếp dọc từ iPad ngang trở xuống */
+@media (max-width:1200px){.cards.home-cards{grid-template-columns:minmax(0,1fr)}}

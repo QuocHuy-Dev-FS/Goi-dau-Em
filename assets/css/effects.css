@@ -1,0 +1,36 @@
+/* Êm · Hiệu ứng: hover chuột, chuyển trang, nhấn nút */
+/* ---------- tương tác chuột (không áp dụng cho cảm ứng) ---------- */
+@media (hover:hover){
+  .btn:hover,.tb:hover{border-color:var(--gold);background:var(--cream-2)}
+  .btn.pri:hover,.tb.pri:hover{background:var(--grad-pri);filter:brightness(1.12)}
+  .btn.gold:hover{filter:brightness(1.05);background:linear-gradient(135deg,#EBC36F,#D9A24A)}
+  .btn.danger:hover{background:#B02121}
+  .sb a:hover,.sb-col:hover{background:rgba(255,255,255,.08)}
+  .mi:hover{background:var(--cream)}
+  .svc:hover,.menu-card:hover{border-color:var(--gold)}
+  .menu-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .chips .chip:hover{border-color:var(--gold)}
+  .tl .bk:hover{filter:brightness(.97);box-shadow:0 3px 8px rgba(18,58,49,.22)}
+  table.d tbody tr:hover td{background:var(--cream-2)}
+  table.d tr.cat-row:hover td{background:var(--gold-bg)}
+  .qres button:hover{background:var(--cream)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+@media (display-mode:standalone){.topbar{padding-top:calc(10px + var(--sat))}}
+
+
+/* ---------- lối tắt bàn phím, bóng topbar, hiện lần lượt, gợn sóng ---------- */
+.skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--red-dk);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;transition:top var(--t-med) var(--ease)}
+.skip:focus{top:calc(10px + var(--sat));outline:0;box-shadow:var(--ring)}
+.topbar{transition:box-shadow var(--t-med) var(--ease)}
+.topbar.scrolled{box-shadow:0 8px 24px -16px rgba(18,58,49,.45)}
+.wrap:focus{outline:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .38s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rip .55s var(--ease) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

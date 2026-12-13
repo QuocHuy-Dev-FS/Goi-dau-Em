@@ -1,0 +1,14 @@
+/* Êm · In / PDF */
+/* ---------- in ---------- */
+@media print{
+  .sb,.topbar,.undobar,#bnav,.no-print,.ovl,#toasts,.c-acts,.eform,.lich-bar,.side,.btn,.chips{display:none!important}
+  .main{margin:0}.wrap{max-width:none;padding:0}
+  .sec{display:block!important;animation:none;page-break-after:always}
+  .sec.noprint{display:none!important}
+  .card,.tbl-wrap,table.d tr{break-inside:avoid;box-shadow:none}
+  .tlw{max-height:none!important;overflow:visible}
+  body{background:#fff}
+  .bangiao{background:#fff;border:1px solid #999}
+  details.gd{display:block}details.gd:not([open])>*:not(summary){display:block}
+}
+

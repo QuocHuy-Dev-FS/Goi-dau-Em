@@ -1,0 +1,16 @@
+{
+  "name": "Tiệm gội đầu Êm — Sổ lịch",
+  "short_name": "Êm",
+  "description": "Sổ đặt lịch cho tiệm gội đầu dưỡng sinh Êm",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F2E9",
+  "theme_color": "#123A31",
+  "icons": [
+    { "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
