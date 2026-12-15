@@ -10,16 +10,10 @@ const PAGES = {
   nv: { f: 'nhan-vien.html', t: 'Nhân viên & ca làm', s: 'Nhân viên', ic: 'users' },
   dv: { f: 'dich-vu.html', t: 'Dịch vụ & giá', s: 'Dịch vụ', ic: 'drop' },
   cfg: { f: 'cai-dat.html', t: 'Cài đặt tiệm', s: 'Cài đặt', ic: 'cog' },
-  kho: { f: 'kho.html', t: 'Kho nguyên liệu', s: 'Kho', ic: 'box' },
-  btp: { f: 'ban-thanh-pham.html', t: 'Bán thành phẩm', ic: 'list' },
-  dc: { f: 'dung-cu.html', t: 'Dụng cụ · Thiết bị', s: 'Dụng cụ', ic: 'tool' },
-  gv: { f: 'gia-von.html', t: 'Bảng giá vốn', s: 'Giá vốn', ic: 'tag' },
-  hv: { f: 'hoa-von.html', t: 'Điểm hoà vốn', s: 'Hoà vốn', ic: 'grid' },
-  pl: { f: 'lai-lo.html', t: 'Báo cáo P&L', s: 'P&L', ic: 'wallet' },
   hd: { f: 'huong-dan.html', t: 'Hướng dẫn', ic: 'book' },
   about: { f: 've-tiem.html', t: 'Về Êm', ic: 'info' }
 };
-const NAV_GROUPS = [['Tổng quan', ['home']], ['Đặt lịch', ['lich', 'khach', 'bc']], ['Tiệm', ['nv', 'dv', 'cfg']], ['Thư viện chung', ['kho', 'btp', 'dc']], ['Chi phí & vận hành', ['gv', 'hv', 'pl']], ['Tra cứu', ['hd', 'about']]];
+const NAV_GROUPS = [['Tổng quan', ['home']], ['Đặt lịch', ['lich', 'khach', 'bc']], ['Tiệm', ['nv', 'dv', 'cfg']], ['Tra cứu', ['hd', 'about']]];
 const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach', 'Khách', 'user'], ['nv', 'Nhân viên', 'users']];
 
 (function buildShell() {
@@ -59,7 +53,7 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
   main.appendChild(E('header', 'topbar no-print',
     '<button class="tb ico" id="btnMenu" type="button" aria-label="Mở menu" aria-controls="sb">' + svgI('menu') + '</button>'
     + '<div class="tb-title" aria-hidden="true"><span class="full">' + esc2(pg.t) + '</span><span class="short">' + esc2(pg.s || pg.t) + '</span></div>'
-    + '<div class="qbox" role="search"><input id="q" type="search" placeholder="Tìm khách, dịch vụ, nguyên liệu…" autocomplete="off" aria-label="Tìm kiếm"><div class="qres" id="qres"></div>'
+    + '<div class="qbox" role="search"><input id="q" type="search" placeholder="Tìm khách, dịch vụ, nhân viên…" autocomplete="off" aria-label="Tìm kiếm"><div class="qres" id="qres"></div>'
     + '<button class="tb ico" id="btnQClose" type="button" aria-label="Đóng tìm kiếm">' + svgI('close') + '</button></div>'
     + '<span class="grow"></span><span id="dirty" role="status">đã tự lưu</span>'
     + '<button class="tb ico" id="btnSearch" type="button" aria-label="Tìm kiếm">' + svgI('search') + '</button>'
@@ -68,7 +62,7 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
     + '<div class="more-menu" id="moreMenu">'
     + mi('btnPrint', 'print', 'In / PDF')
     + mi('btnSaveFile', 'save', 'Sao lưu (tải JSON)')
-    + mi('btnReset', 'reset', 'Khôi phục gốc', 'Khôi phục kho, công thức và dịch vụ về bản gốc')
+    + mi('btnReset', 'reset', 'Khôi phục gốc', 'Khôi phục danh mục dịch vụ về bản gốc')
     + '</div></div>'));
   main.appendChild(E('div', 'undobar no-print', '', 'undobar'));
   wrap.parentNode.insertBefore(main, wrap);
@@ -89,7 +83,7 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
   const dlg = E('dialog', null, '<div class="dh" id="dlg-t"></div><div class="db" id="dlg-b"></div>'
     + '<div class="df"><button class="btn" type="button" id="dlg-cancel">Huỷ</button><button class="btn pri" type="button" id="dlg-ok">Đồng ý</button></div>', 'dlg');
   const wel = E('dialog', null, '<div class="dh">Chào bạn, đây là sổ lịch của Êm</div><div class="db">'
-    + '<p>Mọi thứ bạn nhập (lịch đặt, khách, nhân viên, giá, kho) <b>tự lưu ngay trên thiết bị này</b>, dùng chung cho tất cả các trang.</p>'
+    + '<p>Mọi thứ bạn nhập (lịch đặt, khách, nhân viên, dịch vụ, giá) <b>tự lưu ngay trên thiết bị này</b>, dùng chung cho tất cả các trang.</p>'
     + '<p>Dữ liệu nằm riêng trên từng máy. Muốn chuyển sang máy khác, bấm nút <b>⋯</b> ở thanh trên rồi chọn <b>Sao lưu</b> (tải file JSON) rồi <b>Nhập JSON</b> ở trang Hôm nay bên máy kia.</p>'
     + '<p><b>Trên iPad:</b> mở trang bằng Safari, bấm nút Chia sẻ → <i>Thêm vào Màn hình chính</i> để dùng như một ứng dụng. Xem chi tiết ở mục Hướng dẫn.</p></div>'
     + '<div class="df"><button class="btn pri" type="button" id="welcome-ok">Đã hiểu, bắt đầu</button></div>', 'welcome');

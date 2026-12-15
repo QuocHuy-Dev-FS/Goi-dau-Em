@@ -170,7 +170,7 @@ function datTrangThai(id, tt, extra) {
     }
     const nv = nvById(b.nv);
     b.pt = pt; b.tip = (extra && extra.tip) || 0;
-    b.thu = { gia: tong, hoaHong: hoaHongBk(b, nv), giaVon: giaVonBk(b), tip: b.tip, pt: pt, luc: new Date().toISOString() };
+    b.thu = { gia: tong, hoaHong: hoaHongBk(b, nv), tip: b.tip, pt: pt, luc: new Date().toISOString() };
   }
   if (b.tt === 'xong' && tt !== 'xong') {
     state.the = state.the.filter(t => t.lich !== b.id);

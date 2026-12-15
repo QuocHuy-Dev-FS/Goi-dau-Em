@@ -67,19 +67,12 @@ function luuTrenMay() {
 const save = () => { luuTrenMay(); setDirty(true); if (typeof capNhatTrangThai === 'function') capNhatTrangThai(); };
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 
-/* ---- bảng hiệu lực: gốc + sửa + thêm − xoá ---- */
-let V = {}, K = {}, B = {}, cache = {};
+/* ---- bảng dịch vụ hiệu lực: gốc + sửa + thêm − xoá ---- */
+let V = {};
 function build() {
-  K = {}; KHO.forEach(r => { if (!state.khoDel[r.id]) K[r.id] = Object.assign({}, r, state.kho[r.id] || {}); });
-  state.khoNew.forEach(r => { if (!state.khoDel[r.id]) K[r.id] = Object.assign({ tm: 1 }, r); });
-  B = {}; BTP.forEach(r => { if (!state.btpDel[r.id]) B[r.id] = Object.assign({}, r, state.btp[r.id] || {}); });
-  state.btpNew.forEach(r => { if (!state.btpDel[r.id]) B[r.id] = Object.assign({ tm: 1 }, r); });
-  cache = {};
-    V = {}; DV.forEach(r => { if (!state.dvDel[r.id]) V[r.id] = Object.assign({}, r, state.dv[r.id] || {}); });
+  V = {}; DV.forEach(r => { if (!state.dvDel[r.id]) V[r.id] = Object.assign({}, r, state.dv[r.id] || {}); });
   state.dvNew.forEach(r => { if (!state.dvDel[r.id]) V[r.id] = Object.assign({ tm: 1 }, r); });
 }
 const vList = () => Object.keys(V).map(k => V[k]);
-const kList = () => Object.keys(K).map(k => K[k]);
-const bList = () => Object.keys(B).map(k => B[k]);
 const cfg = () => state.cfg;
 

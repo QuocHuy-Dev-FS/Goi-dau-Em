@@ -69,15 +69,15 @@ function capNhatTrangThai() {
   const m = $('st-may'); if (m) m.textContent = state.savedAt ? 'Dữ liệu hiện tại lưu lúc ' + new Date(state.savedAt).toLocaleString('vi-VN') + '.' : '';
 }
 
-/* ================= KHÔI PHỤC GỐC (Kho, Bán thành phẩm, Dịch vụ; KHÔNG đụng lịch, khách, nhân viên, hoà vốn, P&L) ================= */
-const RS_O = ['dv', 'dvDel', 'kho', 'khoDel', 'btp', 'btpDel'];
-const RS_A = ['dvNew', 'khoNew', 'btpNew'];
+/* ================= KHÔI PHỤC GỐC (chỉ danh mục Dịch vụ; KHÔNG đụng lịch, khách, nhân viên, cài đặt) ================= */
+const RS_O = ['dv', 'dvDel'];
+const RS_A = ['dvNew'];
 function khoiPhucGoc() {
   const soSua = RS_O.reduce((s, k) => s + Object.keys(state[k] || {}).length, 0) + RS_A.reduce((s, k) => s + (state[k] || []).length, 0);
-  if (!soSua) { toast('Kho, bán thành phẩm và dịch vụ đang là bản gốc — chưa có thay đổi nào để khôi phục.', 'info'); return; }
+  if (!soSua) { toast('Danh mục dịch vụ đang là bản gốc — chưa có thay đổi nào để khôi phục.', 'info'); return; }
   ask('Khôi phục về bản gốc?',
-    '<p>Kho nguyên liệu, bán thành phẩm và danh mục dịch vụ sẽ về bản gốc. <b>' + soSua + '</b> thay đổi bạn tự sửa / thêm / xoá sẽ được gỡ bỏ.</p>'
-    + '<p><b>Lịch đặt, khách hàng, nhân viên, ca làm và thẻ nạp vẫn giữ nguyên.</b></p>'
+    '<p>Danh mục dịch vụ (tên, giá, thời lượng) sẽ về bản gốc. <b>' + soSua + '</b> thay đổi bạn tự sửa / thêm / xoá sẽ được gỡ bỏ.</p>'
+    + '<p><b>Lịch đặt, khách hàng, nhân viên, ca làm, thẻ nạp và cài đặt vẫn giữ nguyên.</b></p>'
     + '<p>Yên tâm: sau khi khôi phục vẫn bấm “Hoàn tác” lấy lại được.</p>', 'Khôi phục', () => {
       const sao = { luc: new Date().toLocaleString('vi-VN'), so: soSua };
       RS_O.concat(RS_A).forEach(k => { sao[k] = state[k]; });
