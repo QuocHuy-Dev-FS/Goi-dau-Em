@@ -18,7 +18,9 @@ function renderCfg() {
     + '<div class="fld" style="grid-column:span 2"><label class="lbl">Ngày không áp dụng (ngày-tháng, cách nhau dấu phẩy)</label><input data-p="kgv.loai" data-t="s" value="' + esc(k.loai) + '"></div></div><div class="lbl" style="margin-top:8px">Nhóm dịch vụ được giảm</div><div class="chips">' + grp.map(g => '<label class="chip" style="min-height:40px"><input type="checkbox" data-kn="' + esc(g) + '"' + (k.nh.indexOf(g) >= 0 ? ' checked' : '') + ' style="width:18px;height:18px"> ' + esc(g) + '</label>').join('') + '</div>'));
   o.push(card('Phụ thu, hoa hồng, nguồn khách', '', '<div class="g3">' + inP('Phụ thu khách nam (đ)', 'phuNam', c.phuNam, 'm') + inP('Hoa hồng mặc định cho nhân viên mới (%)', 'hhMacDinh', c.hhMacDinh, 'p') + '<div class="fld"><label class="lbl">Nguồn khách (cách nhau dấu phẩy)</label><input id="cf-nguon" value="' + esc((c.nguon || []).join(', ')) + '"></div></div>'));
   o.push(card('Gói thẻ nạp', 'Khách nạp số tiền này sẽ được tặng thêm. Dùng khi bấm “Nạp thẻ” ở trang Khách hàng. “Mua 5 tặng 1 / mua 10 tặng 3” chưa tự động, hãy dùng ô “Giảm giá thêm” khi đặt lịch.', '<div class="tbl-wrap"><table class="d"><thead><tr><th>Khách nạp (đ)</th><th>Tặng thêm (đ)</th><th></th></tr></thead><tbody>' + c.the.map((g, i) => '<tr><td><input data-p="the.' + i + '.nap" data-t="m" value="' + fmtMoney(g.nap) + '"></td><td><input data-p="the.' + i + '.tang" data-t="m" value="' + fmtMoney(g.tang) + '"></td><td><button class="btn sm danger" data-c="thex" data-i="' + i + '">' + ic('trash') + '</button></td></tr>').join('') + '</tbody></table></div><button class="btn" data-c="the" style="margin-top:8px">' + ic('plus') + ' Thêm gói</button>'));
+  o.push(khoaTheCai());
   b.innerHTML = o.join('');
+  khoaBatCai();
   bindP(b, cfg, (p, v, ch) => {
     save();
     if (ch && /^(gio|giuong|ca|quaGio|buoc|don)/.test(p)) canhBaoXungDot();
