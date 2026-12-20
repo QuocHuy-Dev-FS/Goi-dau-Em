@@ -44,6 +44,8 @@ $('bnav').addEventListener('click', e => {
   const b = e.target.closest('button[data-b="menu"]'); if (b) document.body.classList.add('nav-open');
 });
 $('btnMenu').onclick = () => document.body.classList.toggle('nav-open');
+$('sb-x').onclick = () => document.body.classList.remove('nav-open');
+$('sb').addEventListener('click', e => { if (e.target.closest('a[href]') && matchMedia('(max-width:960px)').matches) document.body.classList.remove('nav-open'); });
 $('ovl').onclick = () => document.body.classList.remove('nav-open');
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
 
@@ -98,5 +100,6 @@ $('welcome-ok').onclick = closeWelcome;
   /* đặt lịch nhanh từ mọi trang */
   const datNhanh = () => go('lich', { h: { form: { ngay: typeof L === 'object' ? L.ngay : today() } }, keepScroll: true });
   $('btnNew').onclick = datNhanh;
+  if ($('bnav-new')) $('bnav-new').onclick = datNhanh;
   if ($('fab')) $('fab').onclick = datNhanh;
 })();

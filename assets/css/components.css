@@ -1,7 +1,7 @@
 /* Êm · Thành phần dùng chung: nút, ô nhập, thẻ, bảng, KPI, hộp thoại, toast */
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--red);border-radius:var(--r-sm);padding:9px 17px;font-weight:600;min-height:44px;line-height:1.2;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast),color var(--t-fast)}
-.btn.pri{background:var(--grad-pri);border-color:var(--red);color:#fff;box-shadow:0 6px 14px -8px rgba(18,58,49,.7)}
+.btn.pri{background:var(--grad-pri);border-color:var(--red);color:#fff;box-shadow:0 6px 14px -8px rgba(62,39,29,.7)}
 .btn.gold{background:linear-gradient(135deg,#EBC36F,#D9A24A);border-color:#D9A24A;color:#3A2A07}
 .btn.danger{background:var(--red-x);border-color:var(--red-x);color:#fff}
 .btn.ghost{background:transparent}
@@ -45,6 +45,8 @@ label.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:
 table.d{width:100%;border-collapse:collapse;font-size:14px}
 table.d th{background:var(--cream);text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:11px 14px;white-space:nowrap;position:sticky;top:0}
 table.d td{padding:10px 14px;border-top:1px solid var(--line-2);vertical-align:middle}
+table.d td{overflow-wrap:anywhere}
+table.d td a{overflow-wrap:anywhere;word-break:break-word}
 table.d td.num,table.d th.num{text-align:right;font-variant-numeric:tabular-nums}
 table.d tbody tr{transition:background var(--t-fast)}
 table.d tr.cat-row td{background:var(--gold-bg);font-weight:700;color:var(--red);font-size:12.5px;letter-spacing:.04em}
@@ -63,7 +65,7 @@ table.ing tr.bad td{background:var(--red-x-bg);color:var(--red-x)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .chips .chip{min-height:42px;padding:4px 16px;font-size:13.5px;background:#fff;cursor:pointer;transition:background var(--t-fast),color var(--t-fast),border-color var(--t-fast),transform var(--t-fast)}
 .chips .chip:active{transform:scale(.97)}
-.chips .chip.on{background:var(--grad-pri);color:#fff;border-color:var(--red);box-shadow:0 6px 14px -8px rgba(18,58,49,.7)}
+.chips .chip.on{background:var(--grad-pri);color:#fff;border-color:var(--red);box-shadow:0 6px 14px -8px rgba(62,39,29,.7)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 18px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow)}
 .kpi.hl{background:var(--grad-pri);border-color:var(--red);color:#fff}
@@ -106,31 +108,12 @@ details.gd p,details.gd li{font-size:14.5px;color:var(--ink-2)}
 .toast.ok{background:#14613F}.toast.err{background:#9A1F1F}
 .toast.out{opacity:0;transition:opacity .2s}
 .toast .tm{flex:1}.toast button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:9px;padding:6px 12px;min-height:36px;font-weight:600}
-dialog{border:0;border-radius:22px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:var(--shadow-lg),0 0 0 1px rgba(18,58,49,.06);color:var(--ink);background:var(--cream-2)}
+dialog{border:0;border-radius:22px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:var(--shadow-lg),0 0 0 1px rgba(62,39,29,.06);color:var(--ink);background:var(--cream-2)}
 dialog[open]{animation:pop var(--t-med) var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-dialog::backdrop{background:rgba(12,38,31,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+dialog::backdrop{background:rgba(40,24,17,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.wel-img{height:170px;background:var(--hero-veil),var(--hero-img) center 40%/cover;border-radius:22px 22px 0 0}
 dialog .dh{padding:20px 24px 4px;font:700 20px/1.3 var(--f-serif);color:var(--red)}
 dialog .db{padding:8px 24px;max-height:60vh;overflow:auto;overscroll-behavior:contain}
 dialog .df{padding:14px 24px calc(18px + var(--sab));display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 
-
-/* Khoá trang Nhân viên */
-body.nv-khoa #wrap{visibility:hidden}
-dialog.khoa{max-width:min(420px,94vw)}
-dialog.khoa::backdrop{background:rgba(12,38,31,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-dialog.khoa.sai{animation:khoa-lac .35s}
-@keyframes khoa-lac{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.kf{padding:26px 24px 22px;display:flex;flex-direction:column;gap:12px}
-.kf h2{margin:0;font:700 20px/1.3 var(--f-serif);color:var(--red)}
-.kf .help{margin:0;font-size:14px;color:var(--ink-2)}
-.k-ic{width:52px;height:52px;border-radius:16px;background:var(--grad-pri);color:#fff;display:grid;place-items:center}
-.k-ic .ic{width:26px;height:26px}
-.pw{position:relative}
-.pw input{padding-right:50px}
-.pw-t{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:transparent;color:var(--ink-3);border-radius:10px;display:grid;place-items:center;cursor:pointer}
-.pw-t.on{color:var(--red)}
-.k-err{min-height:20px;font-size:13.5px;font-weight:600;color:var(--red-x)}
-.k-act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-#nv-khoa-lai{margin-top:10px}
-@media print{body.nv-khoa #wrap{visibility:hidden}dialog.khoa{display:none}}

@@ -1,25 +1,30 @@
-/* Êm · Token thiết kế: màu, bóng đổ, nhịp chuyển động (giữ tên biến --red* = ngọc bích, --gold* = vàng mật) */
+/* Êm · Token thiết kế: tông ấm theo ảnh phòng gội (nâu cacao · vàng mật · olive · kem).
+   Giữ tên biến cũ: --red* = nâu cacao (thương hiệu), --gold* = vàng mật. */
 :root{
-  /* thương hiệu (giữ tên biến cũ để app.js không phải sửa) */
-  --red:#1F4D42;--red-2:#2E6A5B;--red-dk:#123A31;
-  --gold:#C9953C;--gold-2:#E8C77A;--gold-bg:#F8EBCB;
+  /* thương hiệu */
+  --red:#5A3A2A;--red-2:#7A5240;--red-dk:#3E271D;
+  --gold:#C28F4A;--gold-2:#EBCB8F;--gold-bg:#F7EAD2;
+  --sage:#76895D;--sage-2:#9AAE82;--sage-bg:#EBF0E0;
   /* nền & chữ */
-  --cream:#F6F2E9;--cream-2:#FBF8F2;--card:#FFFFFF;
-  --ink:#1D2A26;--ink-2:#46544E;--ink-3:#62706A;
-  --line:#DDD8C8;--line-2:#ECE8DB;
+  --cream:#F7F0E3;--cream-2:#FCF8F0;--card:#FFFDF9;
+  --ink:#2C211B;--ink-2:#5B4C41;--ink-3:#76675B;
+  --line:#E6DAC6;--line-2:#F0E7D6;
   /* trạng thái */
-  --green:#12794B;--green-bg:#E4F3EA;
-  --amber:#8F5A00;--amber-bg:#FFF3DC;
-  --red-x:#C62828;--red-x-bg:#FDECEC;
-  --blue:#1B5E8F;--blue-bg:#EDF4FA;
-  --grad:linear-gradient(125deg,#DCEBDF 0%,#F3EBD3 58%,#F6DCCB 100%);
-  --grad-pri:linear-gradient(135deg,#2E6A5B 0%,#1F4D42 100%);
+  --green:#3C7A4B;--green-bg:#E6F1E4;
+  --amber:#8F5A00;--amber-bg:#FFF1D6;
+  --red-x:#B5392F;--red-x-bg:#FBE9E5;
+  --blue:#3D6A86;--blue-bg:#E9F0F4;
+  --grad:linear-gradient(125deg,#F5E7CB 0%,#F7EEDD 55%,#EDF0DF 100%);
+  --grad-pri:linear-gradient(135deg,#7A5240 0%,#5A3A2A 100%);
+  /* ảnh đại diện */
+  --hero-img:url("../img/em-phong.jpg");
+  --hero-veil:linear-gradient(180deg,rgba(40,24,17,.05) 0%,rgba(40,24,17,.25) 45%,rgba(40,24,17,.78) 100%);
   /* chiều sâu */
-  --shadow:0 1px 2px rgba(18,58,49,.06),0 10px 28px -14px rgba(18,58,49,.22);
-  --shadow-lg:0 2px 4px rgba(18,58,49,.08),0 22px 48px -18px rgba(18,58,49,.35);
-  --ring:0 0 0 3px rgba(201,149,60,.45);
+  --shadow:0 1px 2px rgba(62,39,29,.06),0 10px 28px -14px rgba(62,39,29,.22);
+  --shadow-lg:0 2px 4px rgba(62,39,29,.08),0 22px 48px -18px rgba(62,39,29,.35);
+  --ring:0 0 0 3px rgba(194,143,74,.5);
   /* hình khối & chuyển động */
-  --sb:248px;--r:16px;--r-sm:11px;
+  --sb:248px;--r:18px;--r-sm:12px;--tabh:64px;
   --t-fast:.14s;--t-med:.22s;--ease:cubic-bezier(.2,.7,.2,1);
   --f-serif:'Lora','Be Vietnam Pro',Georgia,serif;
   --f-sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;

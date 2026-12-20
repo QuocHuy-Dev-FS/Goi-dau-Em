@@ -21,6 +21,7 @@ function renderLich() {
     + '<button class="btn sq" type="button" data-a="next" aria-label="Sau">' + ic('right') + '</button>'
     + '<button class="btn' + (homNay ? ' on' : '') + '" type="button" data-a="today">Hôm nay</button>'
     + '</div>'
+    + '<button class="btn gold" type="button" data-a="quick">' + ic('clock') + '<span class="lb">Đặt nhanh</span></button>'
     + '<span class="seg" role="group" aria-label="Kiểu xem">' + xem('day', 'Ngày') + xem('week', 'Tuần') + xem('month', 'Tháng') + xem('list', 'Danh sách') + '</span>'
     + '<button class="btn xls" type="button" id="lich-xls" aria-label="Xuất Excel">' + ic('download') + '<span class="lb">Xuất Excel</span></button>';
   const sideOn = !!(L.form || L.sel);
@@ -28,6 +29,9 @@ function renderLich() {
   const side = $('lich-side'); side.style.display = sideOn ? '' : 'none';
   if (L.view === 'day') lichNgayView(); else if (L.view === 'week') lichTuanView(); else if (L.view === 'month') lichThangView(); else lichDsView();
   if (L.form) renderForm(); else if (L.sel) renderChiTiet(); else side.innerHTML = '';
+  const bk = $('lich-back'); if (bk) bk.hidden = !sideOn;
+  document.body.classList.toggle('sheet-open', sideOn);
+  if (L.form) fGhost();
 }
 
 /* ---------- xem theo ngày ---------- */
@@ -140,11 +144,11 @@ function moForm(o) {
   o = o || {};
   L.sel = null; L.pay = null;
   const h = gioMo(o.ngay || L.ngay);
-  L.form = Object.assign({ id: '', ngay: L.ngay, bd: null, dvs: [], nv: '', ten: '', sdt: '', khId: '', nam: 0, giam: 0, nguon: (cfg().nguon || [])[0] || '', ghi: '' }, o);
+  L.form = Object.assign({ id: '', ngay: L.ngay, bd: null, dvs: [], nv: '', ten: '', sdt: '', khId: '', nam: 0, giam: 0, nguon: (cfg().nguon || [])[0] || '', ghi: '', mode: 'chi', qk: null, all: 0 }, o);
+  if (o.quick && !L.form.id) { L.form.mode = 'nhanh'; L.form.qk = 0; L.form.ngay = today(); }
   L.ngay = L.form.ngay;
   if (L.view === 'list') L.view = 'day';
   renderLich();
-  setTimeout(() => { const s = $('lich-side'); if (s && s.scrollIntoView && innerWidth < 1000) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
 function moSua(id) {
   const b = state.lich[id]; if (!b) return;
@@ -157,40 +161,137 @@ const fGroups = () => {
   const th = order.indexOf('Dịch vụ thêm'); if (th >= 0) { order.splice(th, 1); order.push('Dịch vụ thêm'); }
   return order.map(g => ({ g: g, items: m[g] }));
 };
+/* ---- tiện ích cho form ---- */
+const BUOI = ['Buổi sáng', 'Buổi chiều', 'Buổi tối'];
+const buoiCua = bd => bd < 720 ? 0 : bd < 1080 ? 1 : 2;
+function whyNgan(w) {
+  w = w || '';
+  if (/giường/.test(w)) return 'hết giường';
+  if (/trước ít nhất/.test(w)) return 'đặt gấp';
+  if (/đóng cửa|Trước giờ mở/.test(w)) return 'ngoài giờ';
+  if (/ngoài ca|không có ca|nghỉ phép/.test(w)) return 'ngoài ca';
+  return 'kín';
+}
+/* đọc lại các ô chữ trước khi vẽ lại form (đổi chế độ, chạm ô khác trên lịch…) */
+function fSync() {
+  const f = L.form; if (!f) return;
+  [['ten', 'f-ten'], ['sdt', 'f-sdt'], ['ghi', 'f-ghi']].forEach(p => { const e = $(p[1]); if (e) f[p[0]] = e.value.trim(); });
+}
+/* dịch vụ hay làm nhất (theo sổ lịch), bù thêm vài dịch vụ có thời lượng cho đủ 6 */
+function dvHay() {
+  const c = {};
+  lichList().forEach(b => (b.dvs || []).forEach(id => { if (V[id] && !V[id].them) c[id] = (c[id] || 0) + 1; }));
+  const a = Object.keys(c).sort((x, y) => c[y] - c[x]).slice(0, 6);
+  if (a.length < 6) vList().filter(r => !r.them && r.ph > 0 && a.indexOf(r.id) < 0).slice(0, 6 - a.length).forEach(r => a.push(r.id));
+  return a.map(id => V[id]).filter(Boolean);
+}
+const svcBtn = (r, f) => '<button type="button" class="svc' + (f.dvs.indexOf(r.id) >= 0 ? ' on' : '') + (!(r.ph > 0) && !r.them ? ' zero' : '') + '" data-svc="' + r.id + '"><b>' + esc(r.ten) + '</b><span>' + (r.gb ? d0(r.gb) : 'chưa có giá') + (r.ph > 0 ? ' · ' + r.ph + ' phút' : (r.them ? ' · cộng thêm' : ' · chưa có thời lượng')) + '</span></button>';
+const nvChip = (id, ten, mau, f) => '<button type="button" class="nvc' + (f.nv === id ? ' on' : '') + '" data-nv="' + id + '" aria-pressed="' + (f.nv === id) + '">' + (mau ? '<span class="av" style="background:' + mau + '" aria-hidden="true">' + esc(chuCai(ten)) + '</span>' : '') + esc(ten) + '</button>';
+
 function renderForm() {
-  const f = L.form, side = $('lich-side');
+  const f = L.form, side = $('lich-side'), q = f.mode === 'nhanh';
   const o = [];
-  o.push('<div class="card" style="margin:0"><div class="c-head" style="margin-bottom:6px"><h3 style="margin:0">' + (f.id ? 'Sửa lịch' : 'Đặt lịch mới') + '</h3><button class="btn sm ghost" data-f="close" aria-label="Đóng">' + ic('close') + '</button></div>');
-  o.push('<div class="g2"><div class="fld"><label class="lbl" for="f-ten">Tên khách</label><input id="f-ten" value="' + esc(f.ten) + '" autocomplete="off" placeholder="VD: Chị Lan"></div>'
-    + '<div class="fld"><label class="lbl" for="f-sdt">Số điện thoại</label><input id="f-sdt" inputmode="tel" value="' + esc(f.sdt) + '" autocomplete="off" placeholder="0xxx xxx xxx"></div></div>');
+  o.push('<div class="card f-card" style="margin:0"><span class="sheet-grip" aria-hidden="true"></span><div class="c-head" style="margin-bottom:8px"><h3 style="margin:0">' + (f.id ? 'Sửa lịch' : q ? 'Đặt nhanh' : 'Đặt lịch mới') + '</h3><button class="btn sm ghost" data-f="close" aria-label="Đóng">' + ic('close') + '</button></div>');
+  if (!f.id) o.push('<div class="f-mode"><span class="seg" role="group" aria-label="Kiểu đặt"><button type="button" data-f="mode" data-m="chi" class="' + (q ? '' : 'on') + '" aria-pressed="' + !q + '">Chọn ngày giờ</button><button type="button" data-f="mode" data-m="nhanh" class="' + (q ? 'on' : '') + '" aria-pressed="' + q + '">Đặt nhanh · ngay</button></span></div>');
+  /* khách */
+  o.push('<div class="g2"><div class="fld"><label class="lbl" for="f-sdt">Số điện thoại</label><input id="f-sdt" inputmode="tel" value="' + esc(f.sdt) + '" autocomplete="off" placeholder="0xxx xxx xxx"></div>'
+    + '<div class="fld"><label class="lbl" for="f-ten">Tên khách</label><input id="f-ten" value="' + esc(f.ten) + '" autocomplete="off" placeholder="VD: Chị Lan"></div></div>');
   o.push('<div id="f-kh"></div>');
-  o.push('<div class="g2"><div class="fld"><label class="lbl" for="f-ngay">Ngày</label>' + oNgay('f-ngay', f.ngay) + '</div>'
-    + '<div class="fld"><label class="lbl" for="f-nguon">Khách biết qua</label><select id="f-nguon">' + (cfg().nguon || []).map(x => '<option' + (x === f.nguon ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div></div>');
-  o.push('<div class="lbl" style="margin-top:8px">Dịch vụ (chạm để chọn)</div>');
-  fGroups().forEach(gr => {
-    o.push('<div class="svc-grp"><span class="lbl" style="font-size:11px">' + esc(gr.g) + '</span>' + gr.items.map(r =>
-      '<button type="button" class="svc' + (f.dvs.indexOf(r.id) >= 0 ? ' on' : '') + (!(r.ph > 0) && !r.them ? ' zero' : '') + '" data-svc="' + r.id + '"><b>' + esc(r.ten) + '</b><span>' + (r.gb ? d0(r.gb) : 'chưa có giá') + (r.ph > 0 ? ' · ' + r.ph + ' phút' : (r.them ? ' · cộng thêm' : ' · chưa có thời lượng')) + '</span></button>').join('') + '</div>');
-  });
-  o.push('<div class="g2"><div class="fld"><label class="lbl" for="f-nv">Nhân viên</label><select id="f-nv"><option value="">Tự chọn (ít lịch nhất)</option>' + nvActive().map(n => '<option value="' + n.id + '"' + (n.id === f.nv ? ' selected' : '') + '>' + esc(n.ten) + '</option>').join('') + '</select></div>'
-    + '<div class="fld"><label class="lbl">Khách nam</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="f-nam"' + (f.nam ? ' checked' : '') + ' style="width:22px;height:22px"> Phụ thu ' + d0(cfg().phuNam) + '</label></div></div>');
-  o.push('<div class="lbl" style="margin-top:8px">Giờ bắt đầu</div><div id="f-slots"></div>');
-  o.push('<div class="g2" style="margin-top:8px"><div class="fld"><label class="lbl" for="f-giam">Giảm giá thêm (đ)</label><input id="f-giam" inputmode="numeric" value="' + fmtMoney(f.giam) + '"></div>'
-    + '<div class="fld"><label class="lbl" for="f-ghi">Ghi chú</label><input id="f-ghi" value="' + esc(f.ghi) + '" placeholder="VD: dị ứng, thích nhẹ tay…"></div></div>');
+  /* dịch vụ */
+  if (q && !f.all) {
+    o.push('<div class="lbl" style="margin-top:6px">Dịch vụ hay làm (chạm để chọn)</div><div class="svc-grp">' + dvHay().map(r => svcBtn(r, f)).join('') + '</div>'
+      + '<button type="button" class="btn sm" data-f="all" style="margin-bottom:6px">Xem tất cả dịch vụ</button>');
+  } else {
+    o.push('<div class="lbl" style="margin-top:6px">Dịch vụ (chạm để chọn)</div>');
+    fGroups().forEach(gr => { o.push('<div class="svc-grp"><span class="lbl" style="font-size:11px">' + esc(gr.g) + '</span>' + gr.items.map(r => svcBtn(r, f)).join('') + '</div>'); });
+  }
+  /* thời gian */
+  if (q) {
+    o.push('<div class="lbl" style="margin-top:6px">Khi nào?</div><div class="nvchips">' + [[0, 'Ngay bây giờ'], [30, '+30 phút'], [60, '+1 giờ']].map(x => '<button type="button" class="nvc' + (f.qk === x[0] ? ' on' : '') + '" data-qk="' + x[0] + '" aria-pressed="' + (f.qk === x[0]) + '">' + x[1] + '</button>').join('') + '</div>');
+  } else {
+    o.push('<div class="lbl" style="margin-top:10px">Chọn ngày</div><div class="days" id="f-days" role="group" aria-label="Chọn ngày"></div>'
+      + '<div class="days-leg"><span><i class="dot ok"></i>còn giờ</span><span><i class="dot full"></i>hết giờ</span><span><i class="dot off"></i>tiệm nghỉ</span>' + oNgay('f-ngay', f.ngay, 'Ngày khác') + '</div>');
+    o.push('<div class="lbl" style="margin-top:10px">Giờ bắt đầu</div><div id="f-slots"></div>');
+  }
+  /* nhân viên */
+  o.push('<div class="lbl" style="margin-top:10px">Nhân viên</div><div class="nvchips" id="f-nvs">' + nvChip('', 'Tự chọn', '', f) + nvActive().map(n => nvChip(n.id, n.ten, nvMau(n), f)).join('') + '</div>');
+  o.push('<div class="g2" style="margin-top:10px"><div class="fld"><label class="lbl">Khách nam</label><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="f-nam"' + (f.nam ? ' checked' : '') + ' style="width:22px;height:22px"> Phụ thu ' + d0(cfg().phuNam) + '</label></div>'
+    + (q ? '' : '<div class="fld"><label class="lbl" for="f-nguon">Khách biết qua</label><select id="f-nguon">' + (cfg().nguon || []).map(x => '<option' + (x === f.nguon ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>') + '</div>');
+  o.push('<div class="g2">' + (q ? '' : '<div class="fld"><label class="lbl" for="f-giam">Giảm giá thêm (đ)</label><input id="f-giam" inputmode="numeric" value="' + fmtMoney(f.giam) + '"></div>')
+    + '<div class="fld"' + (q ? ' style="grid-column:1/-1"' : '') + '><label class="lbl" for="f-ghi">Ghi chú</label><input id="f-ghi" value="' + esc(f.ghi) + '" placeholder="VD: dị ứng, thích nhẹ tay…"></div></div>');
   o.push('<div id="f-sum"></div><div id="f-res"></div>');
-  o.push('<div class="row" style="margin-top:10px"><button class="btn pri" data-f="save" id="f-save">' + ic('check') + ' ' + (f.id ? 'Lưu thay đổi' : 'Lưu lịch') + '</button><button class="btn" data-f="close">Bỏ qua</button></div></div>');
+  o.push('<div class="row f-acts" style="margin-top:10px"><button class="btn pri" data-f="save" id="f-save">' + ic('check') + ' ' + (f.id ? 'Lưu thay đổi' : q ? 'Lưu và đặt' : 'Lưu lịch') + '</button><button class="btn" data-f="close">Bỏ qua</button></div></div>');
   side.innerHTML = o.join('');
-  bindMoney($('f-giam'), v => { f.giam = v; fSum(); });
-  fSlots(); fSum();
+  if ($('f-giam')) bindMoney($('f-giam'), v => { f.giam = v; fSum(); });
+  fKhach(); fQuick(); fSlots(); fSum();
+}
+/* chế độ đặt nhanh: tự lấy giờ trống gần nhất sau "ngay / +30 / +60 phút" */
+function fQuick() {
+  const f = L.form; if (!f || f.mode !== 'nhanh' || f.qk == null) return;
+  f.ngay = today();
+  if (!f.dvs.length || !(dvTong(f.dvs).ph > 0)) { f.bd = null; return; }
+  const lim = nowMin() + f.qk;
+  const x = dsGio({ ngay: f.ngay, dvs: f.dvs, nv: f.nv, boQua: f.id }).find(x => x.ok && x.bd >= lim);
+  f.bd = x ? x.bd : null;
+}
+/* tình trạng cả ngày cho dải ngày: ok còn giờ · full hết giờ · off tiệm nghỉ */
+function fNgayKQ(d) {
+  const f = L.form;
+  if (!gioMo(d)) return 'off';
+  if (!f.dvs.length || !(dvTong(f.dvs).ph > 0)) return '';
+  return dsGio({ ngay: d, dvs: f.dvs, nv: f.nv, boQua: f.id }).some(x => x.ok) ? 'ok' : 'full';
+}
+function fDays() {
+  const f = L.form, box = $('f-days'); if (!box) return;
+  let st = today(); if (f.ngay < st) st = f.ngay; else if (f.ngay > addDays(st, 20)) st = addDays(f.ngay, -3);
+  let h = '';
+  for (let i = 0; i < 21; i++) {
+    const d = addDays(st, i), k = fNgayKQ(d);
+    h += '<button type="button" class="dchip' + (d === f.ngay ? ' on' : '') + (k ? ' ' + k : '') + '" data-d="' + d + '" aria-pressed="' + (d === f.ngay) + '" aria-label="' + esc(ngayDai(d)) + (k === 'ok' ? ', còn giờ' : k === 'full' ? ', hết giờ' : k === 'off' ? ', tiệm nghỉ' : '') + '"><small>' + (d === today() ? 'Nay' : TH[dow(d)]) + '</small><b>' + (+d.slice(8)) + '</b><i></i></button>';
+  }
+  box.innerHTML = h;
+  const on = box.querySelector('.on');
+  if (on) box.scrollLeft = Math.max(0, on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2);
+}
+/* giờ trống sớm nhất trong 30 ngày tới theo dịch vụ + nhân viên đang chọn */
+function fSomNhat() {
+  const f = L.form; if (!f.dvs.length || !(dvTong(f.dvs).ph > 0)) return null;
+  for (let i = 0; i <= 30; i++) {
+    const d = addDays(today(), i), x = dsGio({ ngay: d, dvs: f.dvs, nv: f.nv, boQua: f.id }).find(x => x.ok);
+    if (x) return { ngay: d, bd: x.bd };
+  }
+  return null;
 }
 function fSlots() {
   const f = L.form, box = $('f-slots'); if (!box) return;
+  fDays();
+  if (f.bd != null && !f.dvs.length) { box.innerHTML = '<div class="f-pick">Đã chạm giờ <b>' + hm(f.bd) + '</b>' + (f.nv ? ' · ' + esc(nvTen(f.nv)) : '') + '. Chọn dịch vụ để kiểm tra giờ này còn chỗ không.</div>'; return; }
   if (!f.dvs.length) { box.innerHTML = '<p class="help">Chọn dịch vụ trước để xem các giờ còn trống.</p>'; return; }
   if (!(dvTong(f.dvs).ph > 0)) { box.innerHTML = '<div class="note err">Dịch vụ đã chọn chưa có thời lượng nên chưa đặt được. Vào mục Dịch vụ để khai báo phút.</div>'; return; }
-  if (!gioMo(f.ngay)) { box.innerHTML = '<div class="note warn">Tiệm nghỉ ngày này.</div>'; return; }
-  const ds = dsGio({ ngay: f.ngay, dvs: f.dvs, nv: f.nv, boQua: f.id });
-  const co = ds.filter(x => x.ok).length;
-  box.innerHTML = '<div class="slots">' + ds.map(x => '<button type="button" class="slot' + (x.ok ? '' : ' full') + (f.bd === x.bd ? ' sel' : '') + '" data-t="' + x.bd + '"' + (x.ok ? '' : ' aria-disabled="true"') + ' title="' + esc(x.ok ? 'Còn chỗ' : x.why) + '">' + hm(x.bd) + '</button>').join('') + '</div>'
-    + '<p class="help" style="margin-top:6px">' + (co ? co + ' giờ còn chỗ. Giờ gạch ngang là đã đủ nhân viên, hết giường hoặc ngoài ca (chạm để xem lý do).' : 'Không còn giờ nào trống ngày này. Hãy chọn ngày khác' + (f.nv ? ' hoặc đổi sang “Tự chọn”.' : '.')) + '</p>';
+  if (!gioMo(f.ngay)) { box.innerHTML = '<div class="note warn">Tiệm nghỉ ngày này. Chọn ngày khác trong dải ngày phía trên.</div>'; return; }
+  /* giờ đã qua trong hôm nay thì ẩn hẳn cho đỡ rối */
+  const ds = dsGio({ ngay: f.ngay, dvs: f.dvs, nv: f.nv, boQua: f.id }).filter(x => x.ok || x.why !== 'Giờ này đã qua.');
+  const co = ds.filter(x => x.ok).length, sn = fSomNhat();
+  let h = '';
+  if (sn) h += '<button type="button" class="early" data-f="early">' + ic('clock') + ' Giờ sớm nhất: <b>' + (sn.ngay === today() ? 'hôm nay' : sn.ngay === addDays(today(), 1) ? 'ngày mai' : TH[dow(sn.ngay)] + ' ' + dmShort(sn.ngay)) + ' lúc ' + hm(sn.bd) + '</b></button>';
+  [0, 1, 2].forEach(b => {
+    const it = ds.filter(x => buoiCua(x.bd) === b); if (!it.length) return;
+    h += '<div class="lbl slot-h">' + BUOI[b] + '</div><div class="slots">' + it.map(x => '<button type="button" class="slot' + (x.ok ? '' : ' full') + (f.bd === x.bd ? ' sel' : '') + '" data-t="' + x.bd + '" data-why="' + esc(x.why) + '"' + (x.ok ? '' : ' aria-disabled="true"') + ' aria-label="' + hm(x.bd) + (x.ok ? ', còn chỗ' : ', ' + esc(x.why)) + '">' + hm(x.bd) + (x.ok ? '' : '<em>' + whyNgan(x.why) + '</em>') + '</button>').join('') + '</div>';
+  });
+  h += '<p class="help slot-why" id="f-why" role="status">' + (co ? co + ' giờ còn chỗ. Giờ gạch ngang là đã kín; chạm vào để xem lý do.' : 'Ngày này không còn giờ trống. Chọn ngày khác' + (f.nv ? ' hoặc đổi sang “Tự chọn”' : '') + (sn ? ', hoặc bấm “Giờ sớm nhất”.' : '.')) + '</p>';
+  box.innerHTML = h;
+}
+/* ô nét đứt trên lịch ngày cho giờ đang đặt */
+function fGhost() {
+  document.querySelectorAll('.tl .ghost').forEach(e => e.remove());
+  const f = L.form; if (!f || f.bd == null || L.view !== 'day' || f.ngay !== L.ngay) return;
+  const h = gioMo(f.ngay); if (!h) return;
+  let nv = f.nv;
+  if (!nv && f.dvs.length) { const k = kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: '', boQua: f.id }); if (k.ok) nv = chonNv(f.ngay, k.nvOk); }
+  const col = nv && document.querySelector('.tl .col[data-nv="' + nv + '"]'); if (!col) return;
+  const ph = dvTong(f.dvs).ph || (cfg().buoc || 15), px = PXH(), d = document.createElement('div');
+  d.className = 'ghost'; d.style.top = Math.round((f.bd - h.mo) / 60 * px) + 'px'; d.style.height = Math.max(24, Math.round(ph / 60 * px)) + 'px';
+  d.textContent = hm(f.bd) + ' · đang đặt'; col.appendChild(d);
 }
 function fSum() {
   const f = L.form, box = $('f-sum'); if (!box) return;
@@ -208,6 +309,7 @@ function fSum() {
   const res = $('f-res');
   if (res) {
     if (f.bd != null && f.dvs.length) { const k = kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }); res.innerHTML = k.ok ? '<div class="alert al-good">Còn chỗ lúc ' + hm(f.bd) + ': ' + k.nvOk.length + ' nhân viên có thể nhận' + (f.nv ? '' : ' (sẽ giao cho ' + esc(nvTen(chonNv(f.ngay, k.nvOk))) + ')') + '.</div>' : '<div class="alert al-bad">' + esc(k.why) + '</div>'; }
+    else if (f.mode === 'nhanh' && f.qk != null && f.dvs.length && dvTong(f.dvs).ph > 0) res.innerHTML = '<div class="alert al-warn">Hôm nay không còn giờ trống từ lúc này. Thử “+1 giờ”, đổi nhân viên hoặc chuyển sang “Chọn ngày giờ”.</div>';
     else res.innerHTML = '';
   }
 }
@@ -305,6 +407,7 @@ function oNgay(id, v, label) {
       const a = el.dataset.a, step = L.view === 'day' ? 1 : 7;
       if (a === 'prev') L.ngay = L.view === 'month' ? doiThang(L.ngay, -1) : addDays(L.ngay, -step); else if (a === 'next') L.ngay = L.view === 'month' ? doiThang(L.ngay, 1) : addDays(L.ngay, step); else if (a === 'today') L.ngay = today();
       else if (a === 'new') { moForm({ ngay: L.ngay }); return; }
+      else if (a === 'quick') { L.view = 'day'; moForm({ quick: 1 }); return; }
       L.sel = null; L.form = null; renderLich(); return;
     }
     if ((el = t.closest('#lich-bar [data-v]'))) { L.view = el.dataset.v; L._cuon = null; renderLich(); return; }
@@ -321,19 +424,36 @@ function oNgay(id, v, label) {
     }
     /* form */
     if ((el = t.closest('[data-f]'))) {
-      if (el.dataset.f === 'close') { L.form = null; renderLich(); } else if (el.dataset.f === 'save') fLuu(); return;
+      const a = el.dataset.f, f = L.form;
+      if (a === 'close') { L.form = null; renderLich(); }
+      else if (a === 'save') fLuu();
+      else if (a === 'mode') { fSync(); f.mode = el.dataset.m; if (f.mode === 'nhanh') { f.qk = f.qk == null ? 0 : f.qk; f.ngay = today(); L.ngay = f.ngay; f.bd = null; } renderLich(); }
+      else if (a === 'all') { fSync(); f.all = 1; renderForm(); }
+      else if (a === 'early') { const s = fSomNhat(); if (s) { f.ngay = s.ngay; L.ngay = s.ngay; f.bd = s.bd; fSync(); renderLich(); } }
+      return;
     }
+    if ((el = t.closest('#lich-back'))) { L.form = null; L.sel = null; L.pay = null; renderLich(); return; }
+    if ((el = t.closest('[data-qk]'))) { const f = L.form; f.qk = +el.dataset.qk; fQuick(); L.ngay = f.ngay; fSync(); renderLich(); return; }
+    if ((el = t.closest('.nvc[data-nv]'))) {
+      const f = L.form; f.nv = el.dataset.nv; fSync();
+      const k = f.bd != null && f.dvs.length ? kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }) : null;
+      if (k && !k.ok) f.bd = null;
+      if (f.mode === 'nhanh') fQuick();
+      renderForm(); fGhost(); return;
+    }
+    if ((el = t.closest('.dchip[data-d]'))) { const f = L.form; fSync(); f.ngay = el.dataset.d; L.ngay = f.ngay; f.bd = null; renderLich(); return; }
     if ((el = t.closest('[data-svc]'))) {
       const f = L.form, i = f.dvs.indexOf(el.dataset.svc);
       if (i >= 0) f.dvs.splice(i, 1); else f.dvs.push(el.dataset.svc);
       el.classList.toggle('on', i < 0);
       const k = f.bd != null ? kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }) : null;
       if (k && !k.ok) f.bd = null;
-      fSlots(); fSum(); return;
+      if (f.mode === 'nhanh') fQuick();
+      fSlots(); fSum(); fGhost(); return;
     }
     if ((el = t.closest('.slot[data-t]'))) {
-      if (el.classList.contains('full')) { toast(el.title || 'Giờ này đã đủ chỗ.', 'err'); return; }
-      L.form.bd = +el.dataset.t; fSlots(); fSum(); return;
+      if (el.classList.contains('full')) { const w = $('f-why'); if (w) { w.innerHTML = '<b>' + hm(+el.dataset.t) + ' không đặt được:</b> ' + esc(el.dataset.why || 'Giờ này đã đủ chỗ.'); w.classList.add('bad'); } return; }
+      L.form.bd = +el.dataset.t; fSlots(); fSum(); fGhost(); return;
     }
     /* chi tiết */
     if ((el = t.closest('[data-st]'))) { doiTT(el.dataset.st); return; }

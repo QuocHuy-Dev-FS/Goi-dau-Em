@@ -70,9 +70,9 @@ function veIconIpad() {
   try {
     const cv = document.createElement('canvas'); cv.width = cv.height = 180;
     const x = cv.getContext('2d');
-    x.fillStyle = '#123A31'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = '#3E271D'; x.fillRect(0, 0, 180, 180);
     const g = x.createLinearGradient(0, 0, 180, 180); g.addColorStop(0, '#F3DFA6'); g.addColorStop(1, '#D9A24A');
     x.fillStyle = g; x.font = '700 120px Lora, Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ê', 90, 98);
-    const l = $('touch-icon'); if (l) l.href = cv.toDataURL('image/png');
+    const l = $('touch-icon'); if (l && !l.getAttribute('href')) l.href = cv.toDataURL('image/png');
   } catch (e) { }
 }

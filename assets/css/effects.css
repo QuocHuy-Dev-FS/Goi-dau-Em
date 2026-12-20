@@ -10,7 +10,7 @@
   .svc:hover,.menu-card:hover{border-color:var(--gold)}
   .menu-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
   .chips .chip:hover{border-color:var(--gold)}
-  .tl .bk:hover{filter:brightness(.97);box-shadow:0 3px 8px rgba(18,58,49,.22)}
+  .tl .bk:hover{filter:brightness(.97);box-shadow:0 3px 8px rgba(62,39,29,.22)}
   table.d tbody tr:hover td{background:var(--cream-2)}
   table.d tr.cat-row:hover td{background:var(--gold-bg)}
   .qres button:hover{background:var(--cream)}
@@ -25,7 +25,7 @@
 .skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--red-dk);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;transition:top var(--t-med) var(--ease)}
 .skip:focus{top:calc(10px + var(--sat));outline:0;box-shadow:var(--ring)}
 .topbar{transition:box-shadow var(--t-med) var(--ease)}
-.topbar.scrolled{box-shadow:0 8px 24px -16px rgba(18,58,49,.45)}
+.topbar.scrolled{box-shadow:0 8px 24px -16px rgba(62,39,29,.45)}
 .wrap:focus{outline:0}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rise{animation:rise .38s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}

@@ -1,8 +1,10 @@
 /* Trang Hôm nay: khối chào, lưới lối tắt */
-.bangiao{position:relative;overflow:hidden;background:var(--grad);border:1px solid rgba(31,77,66,.12);border-radius:20px;padding:24px 26px;margin:0 0 18px;color:var(--red-dk)}
-.bangiao:after{content:'';position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);pointer-events:none}
-.bangiao h2{color:var(--red-dk);font-size:24px}
-.bangiao p{margin:.35em 0 0;color:#2F4A42}
+/* hero: ảnh phòng gội làm nền, chữ chào nằm trên lớp phủ ấm */
+.bangiao{--hero-img:url("../../img/em-phong.jpg");position:relative;overflow:hidden;background:var(--hero-veil),var(--hero-img) center 42%/cover,var(--red-2);border-radius:24px;padding:112px 24px 22px;margin:0 0 18px;color:#fff;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:var(--shadow-lg)}
+.bangiao h2{color:#fff;font:700 26px/1.2 var(--f-serif);text-shadow:0 1px 10px rgba(30,16,10,.45)}
+.bangiao p{margin:.35em 0 0;color:#F6E9D2;font-size:14px}
+.bangiao:after{content:'Gội đầu dưỡng sinh · Thư giãn thân · An yên tâm';position:absolute;right:16px;top:14px;font-size:11px;letter-spacing:.08em;color:#fff;background:rgba(40,24,17,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:5px 12px;border-radius:99px;max-width:calc(100% - 32px)}
+@media (min-width:961px){.bangiao{min-height:260px;padding-top:140px}}
 .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 16px}
 .menu-grid .cap{grid-column:1/-1;margin:6px 0 0}
 .menu-card{display:flex;gap:12px;align-items:center;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;min-height:60px;font-weight:600;color:var(--red);box-shadow:var(--shadow);transition:border-color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
@@ -23,7 +25,7 @@ a.btn.pri{color:#fff}
 .hc-plot i{display:block;width:70%;max-width:24px;border-radius:4px 4px 0 0;background:var(--red-2)}
 .hc-x{font-size:11px;color:var(--ink-3);text-align:center;font-variant-numeric:tabular-nums}
 .hc-col.past b,.hc-col.past .hc-x{color:var(--ink-3);font-weight:500}
-.hc-col.past i{background:#C4CBC6}
+.hc-col.past i{background:#D5C8B4}
 .hc-col.now .hc-x{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .hc-col.full b{color:var(--red-x)}
 .hc-col.full i{background:var(--red-x)}

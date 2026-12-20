@@ -13,7 +13,15 @@
 /* ---- ≤1000: bảng phụ rơi xuống dưới lịch ---- */
 @media (max-width:1000px){
   .lich-grid.has-side{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;max-height:none}
+  /* bảng phụ thành ngăn kéo từ đáy (bottom sheet) có nền mờ phía sau */
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;z-index:60;border-radius:22px 22px 0 0;background:var(--cream-2);box-shadow:0 -12px 40px rgba(40,24,17,.35);padding:0 14px calc(10px + var(--sab));animation:sheetUp .24s var(--ease)}
+  .side>.card{border:0;box-shadow:none;background:transparent;padding:0}
+  .sheet-grip{display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 10px}
+  .sheet-back:not([hidden]){display:block;position:fixed;inset:0;background:rgba(40,24,17,.5);z-index:55;animation:fadeIn .2s}
+  body.sheet-open{overflow:hidden}
+  /* nút Lưu/Bỏ qua dính đáy ngăn kéo */
+  .side .f-acts{position:sticky;bottom:0;z-index:5;margin:14px -14px 0!important;padding:10px 14px calc(10px + var(--sab));background:linear-gradient(180deg,rgba(253,250,244,0),var(--cream-2) 28%);flex-wrap:nowrap}
+  .side .f-acts .btn{flex:1}
   .g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -51,8 +59,8 @@
   h1{font-size:23px}
   h2{font-size:18px}
   .sec>.sec-h{margin-bottom:14px}
-  .bangiao{padding:18px 18px;border-radius:18px}
-  .bangiao h2{font-size:21px}
+  .bangiao{padding:120px 18px 18px;border-radius:22px;min-height:230px}
+  .bangiao h2{font-size:24px}
   .card{padding:15px 15px}
   .eform{padding:14px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -79,11 +87,33 @@
   #btnQClose{display:inline-flex}
   /* chấm vàng thay cho dòng chữ “đã tự lưu” */
   #dirty{font-size:0;width:8px;height:8px;padding:0;background:var(--amber);flex:none}
-  /* nút nổi đặt lịch ở trang Lịch */
-  body[data-page=lich] #btnNew{display:none}
-  .fab{display:grid;place-items:center;position:fixed;right:max(16px,var(--sar));bottom:calc(80px + var(--sab));width:56px;height:56px;border-radius:50%;border:0;background:var(--grad-pri);color:#fff;box-shadow:var(--shadow-lg);z-index:34}
-  .fab svg.ic{width:26px;height:26px}
-  body:has(.lich-grid.has-side) .fab{display:none}
+  /* "Đặt lịch" đã có nút + ở giữa thanh tab; thanh trên có ảnh đại diện + tên trang kiểu serif */
+  #btnNew{display:none}
+  .tb-av{display:block}
+  .topbar{padding-left:max(12px,var(--sal));gap:10px}
+  .tb-title{font:700 19px/1.2 var(--f-serif);color:var(--red-dk)}
+  .tb{border-color:transparent;background:transparent}
+  .topbar.searching .tb{background:#fff}
+  /* "Thêm": sidebar thành bảng trượt từ đáy với lưới ô lớn */
+  :root{--sb:100%}
+  .sb{inset:auto 0 0 0;width:100%;max-height:86dvh;border-radius:26px 26px 0 0;transform:translateY(105%);padding:0 var(--sar) 0 var(--sal);
+    background:linear-gradient(180deg,#4A3023 0%,#332016 100%);box-shadow:0 -20px 50px rgba(30,16,10,.5)}
+  body.nav-open .sb{transform:none}
+  .sb-grab{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:10px auto 0}
+  .sb-x{display:grid;place-items:center;position:absolute;top:10px;right:max(10px,var(--sar));width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#F1E7D6}
+  .sb-top{padding:14px 64px 12px 18px}
+  .sb-tag,.sb-foot .soc{display:none}
+  .sb-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px 14px;align-content:start}
+  .sb-h{grid-column:1/-1;padding:10px 4px 2px}
+  .sb a{flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:84px;padding:10px 6px;font-size:13px;background:rgba(255,255,255,.07);border-radius:16px;line-height:1.25}
+  .sb a .ic{width:24px;height:24px}
+  .sb a.on{box-shadow:inset 0 0 0 1.5px var(--gold-2);background:rgba(235,203,143,.18)}
+  .sb a .cnt{position:absolute;top:6px;right:8px;margin:0}
+  .sb a{position:relative}
+  .sb-foot{padding:10px 18px calc(12px + var(--sab))}
+  .ovl{background:rgba(40,24,17,.5)}
+  /* hộp chào có ảnh phòng */
+  .wel-img{height:150px}
   /* thanh công cụ của lịch: cuộn ngang thay vì xuống nhiều dòng */
   .lich-bar{gap:8px}
   .lich-bar .dt{min-width:0;flex:1 1 140px}

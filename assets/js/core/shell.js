@@ -14,7 +14,9 @@ const PAGES = {
   about: { f: 've-tiem.html', t: 'Về Êm', ic: 'info' }
 };
 const NAV_GROUPS = [['Tổng quan', ['home']], ['Đặt lịch', ['lich', 'khach', 'bc']], ['Tiệm', ['nv', 'dv', 'cfg']], ['Tra cứu', ['hd', 'about']]];
-const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach', 'Khách', 'user'], ['nv', 'Nhân viên', 'users']];
+/* thanh tab dưới: 2 trang – nút "+" đặt lịch ở giữa – 1 trang – "Thêm" (mở bảng các trang còn lại) */
+const BNAV_L = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal']];
+const BNAV_R = [['khach', 'Khách', 'user']];
 
 (function buildShell() {
   const E = (tag, cls, html, id) => { const e = document.createElement(tag); if (cls) e.className = cls; if (id) e.id = id; if (html != null) e.innerHTML = html; return e; };
@@ -38,7 +40,8 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
     });
   });
   const sb = E('aside', 'sb',
-    '<div class="sb-top"><div class="logo-mark">Ê</div><div class="logo-txt"><b>Tiệm gội đầu Êm</b><span>Gội đầu dưỡng sinh</span></div></div>'
+    '<div class="sb-grab" aria-hidden="true"></div><button class="sb-x" id="sb-x" type="button" aria-label="Đóng menu">' + svgI('close') + '</button>'
+    + '<div class="sb-top"><div class="logo-mark" role="img" aria-label="Êm"></div><div class="logo-txt"><b>Tiệm gội đầu Êm</b><span>Gội đầu dưỡng sinh</span></div></div>'
     + '<div class="sb-tag">Thư giãn thân · An yên tâm</div>'
     + '<nav class="sb-scroll" id="nav" aria-label="Menu chính">' + nav + '</nav>'
     + '<button class="sb-col" id="btnCollapse" type="button" aria-controls="sb">' + svgI('panel') + '<span class="tx">Thu gọn menu</span></button>'
@@ -52,6 +55,7 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
   const mi = (id, icon, label, aria) => '<button class="mi" id="' + id + '" type="button"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + svgI(icon) + '<span>' + label + '</span></button>';
   main.appendChild(E('header', 'topbar no-print',
     '<button class="tb ico" id="btnMenu" type="button" aria-label="Mở menu" aria-controls="sb">' + svgI('menu') + '</button>'
+    + '<a class="tb-av" href="index.html" aria-label="Êm · về trang Hôm nay"></a>'
     + '<div class="tb-title" aria-hidden="true"><span class="full">' + esc2(pg.t) + '</span><span class="short">' + esc2(pg.s || pg.t) + '</span></div>'
     + '<div class="qbox" role="search"><input id="q" type="search" placeholder="Tìm khách, dịch vụ, nhân viên…" autocomplete="off" aria-label="Tìm kiếm"><div class="qres" id="qres"></div>'
     + '<button class="tb ico" id="btnQClose" type="button" aria-label="Đóng tìm kiếm">' + svgI('close') + '</button></div>'
@@ -70,19 +74,20 @@ const BNAV = [['home', 'Hôm nay', 'home'], ['lich', 'Lịch', 'cal'], ['khach',
   wrap.setAttribute('tabindex', '-1');
 
   /* thanh dưới cho điện thoại / iPad dọc */
-  const bn = E('nav', 'no-print', BNAV.map(b => '<a href="' + PAGES[b[0]].f + '" data-b="' + b[0] + '"' + (b[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + svgI(b[2]) + b[1]
-    + (b[0] === 'lich' ? '<span class="cnt" id="cnt-b" style="display:none"></span>' : '') + '</a>').join('')
-    + '<button type="button" data-b="menu" aria-label="Mở thêm menu">' + svgI('menu') + 'Thêm</button>', 'bnav');
+  const tab = b => '<a href="' + PAGES[b[0]].f + '" data-b="' + b[0] + '"' + (b[0] === PAGE ? ' class="on" aria-current="page"' : '') + '>' + svgI(b[2]) + '<span>' + b[1] + '</span>'
+    + (b[0] === 'lich' ? '<span class="cnt" id="cnt-b" style="display:none"></span>' : '') + '</a>';
+  const inMore = ['nv', 'dv', 'bc', 'cfg', 'hd', 'about'].indexOf(PAGE) >= 0;
+  const bn = E('nav', 'no-print', BNAV_L.map(tab).join('')
+    + '<button type="button" class="tab-new" id="bnav-new" aria-label="Đặt lịch mới">' + svgI('plus') + '</button>'
+    + BNAV_R.map(tab).join('')
+    + '<button type="button" data-b="menu" class="' + (inMore ? 'on' : '') + '" aria-label="Mở thêm menu" aria-haspopup="dialog">' + svgI('menu') + '<span>Thêm</span></button>', 'bnav');
   bn.setAttribute('aria-label', 'Điều hướng nhanh');
-
-  /* nút nổi đặt lịch (chỉ hiện trên điện thoại, ở trang Lịch) */
-  let fab = null;
-  if (PAGE === 'lich') { fab = E('button', 'fab no-print', svgI('plus'), 'fab'); fab.type = 'button'; fab.setAttribute('aria-label', 'Đặt lịch mới'); }
+  const fab = null; /* đã thay bằng nút "+" ở giữa thanh tab */
 
   const toasts = E('div', null, '', 'toasts'); toasts.setAttribute('aria-live', 'polite');
   const dlg = E('dialog', null, '<div class="dh" id="dlg-t"></div><div class="db" id="dlg-b"></div>'
     + '<div class="df"><button class="btn" type="button" id="dlg-cancel">Huỷ</button><button class="btn pri" type="button" id="dlg-ok">Đồng ý</button></div>', 'dlg');
-  const wel = E('dialog', null, '<div class="dh">Chào bạn, đây là sổ lịch của Êm</div><div class="db">'
+  const wel = E('dialog', null, '<div class="wel-img" role="img" aria-label="Phòng gội đầu Êm"></div><div class="dh">Chào bạn, đây là sổ lịch của Êm</div><div class="db">'
     + '<p>Mọi thứ bạn nhập (lịch đặt, khách, nhân viên, dịch vụ, giá) <b>tự lưu ngay trên thiết bị này</b>, dùng chung cho tất cả các trang.</p>'
     + '<p>Dữ liệu nằm riêng trên từng máy. Muốn chuyển sang máy khác, bấm nút <b>⋯</b> ở thanh trên rồi chọn <b>Sao lưu</b> (tải file JSON) rồi <b>Nhập JSON</b> ở trang Hôm nay bên máy kia.</p>'
     + '<p><b>Trên iPad:</b> mở trang bằng Safari, bấm nút Chia sẻ → <i>Thêm vào Màn hình chính</i> để dùng như một ứng dụng. Xem chi tiết ở mục Hướng dẫn.</p></div>'
