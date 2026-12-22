@@ -4,6 +4,10 @@
 const VERSION = { n: '1.1', d: '16/12/2026' };
 const BRAND = 'Tiệm gội đầu Êm';
 
+/* Đồng bộ giữa các máy: kho GitHub RIÊNG chỉ chứa file dữ liệu đã mã hoá (không dùng kho chứa trang web).
+   Để repo: '' thì tắt đăng nhập và đồng bộ, dữ liệu chỉ nằm trên từng máy. */
+const DONG_BO = { repo: 'QuocHuy-Dev-FS/em-du-lieu', file: 'du-lieu.json' };
+
 
 /* Dịch vụ: giá & thời lượng theo menu. ph = phút; don = phút dọn giường (null = theo Cài đặt); giuong = cần giường gội.
    Dịch vụ lẻ / dịch vụ thêm menu không ghi thời lượng → ph:0 (bạn khai báo sau). */

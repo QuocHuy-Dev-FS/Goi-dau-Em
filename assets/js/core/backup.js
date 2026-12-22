@@ -34,8 +34,9 @@ function apDungState(moi, nguon) {
   if (nguon) NGUON = nguon;
   save(); build(); if (typeof capNhatThuongHieu === 'function') capNhatThuongHieu(); renderAll(); renderUndo(); if (typeof renderStore === 'function') renderStore();
 }
+const chiChu = () => { if (typeof DN !== 'object' || !DN.laNhanVien()) return false; toast('Chỉ chủ tiệm mới thay được toàn bộ dữ liệu.', 'err'); return true; };
 function nhapJson(file) {
-  if (!file) return;
+  if (!file || chiChu()) return;
   const rd = new FileReader();
   rd.onerror = () => toast('Không đọc được file này.', 'err');
   rd.onload = () => {
@@ -47,13 +48,15 @@ function nhapJson(file) {
     const nLich = d.lich ? Object.keys(d.lich).length : 0, nKh = d.khach ? Object.keys(d.khach).length : 0;
     ask('Nhập dữ liệu từ file JSON?',
       '<p>File có <b>' + nLich + '</b> lịch đặt, <b>' + nKh + '</b> khách' + (o.xuatLuc ? ', xuất lúc ' + esc(new Date(o.xuatLuc).toLocaleString('vi-VN')) : '') + '.</p>'
-      + '<p>Dữ liệu đang có sẽ được thay bằng dữ liệu trong file. Bản hiện tại vẫn được giữ lại để bấm “Lấy lại bản trước” ở khung Lưu trữ.</p>', 'Nhập dữ liệu', () => {
+      + '<p>Dữ liệu đang có sẽ được thay bằng dữ liệu trong file. Bản hiện tại vẫn được giữ lại để bấm “Lấy lại bản trước” ở khung Lưu trữ.</p>'
+      + (typeof DB === 'object' && DB.phien() ? '<p><b>Đang đồng bộ: dữ liệu trên TẤT CẢ các máy của tiệm cũng sẽ được thay theo.</b></p>' : ''), 'Nhập dữ liệu', () => {
         apDungState(d, 'may'); toast('Đã nhập dữ liệu từ JSON.', 'ok');
       });
   };
   rd.readAsText(file, 'utf-8');
 }
 function layLaiBanTruoc() {
+  if (chiChu()) return;
   let b = null; try { b = JSON.parse(localStorage.getItem(BAK_KEY) || 'null'); } catch (e) { }
   if (!b) { toast('Chưa có bản trước nào để lấy lại.', 'info'); return; }
   apDungState(b); toast('Đã lấy lại bản dữ liệu trước.', 'ok');
@@ -73,6 +76,7 @@ function capNhatTrangThai() {
 const RS_O = ['dv', 'dvDel'];
 const RS_A = ['dvNew'];
 function khoiPhucGoc() {
+  if (chiChu()) return;
   const soSua = RS_O.reduce((s, k) => s + Object.keys(state[k] || {}).length, 0) + RS_A.reduce((s, k) => s + (state[k] || []).length, 0);
   if (!soSua) { toast('Danh mục dịch vụ đang là bản gốc — chưa có thay đổi nào để khôi phục.', 'info'); return; }
   ask('Khôi phục về bản gốc?',

@@ -83,7 +83,9 @@ function renderStore() {
     + '<button class="btn" type="button" data-st="njson">Nhập JSON</button>'
     + (bak ? '<button class="btn" type="button" data-st="bak">Lấy lại bản trước</button>' : '')
     + '<input type="file" id="st-file" accept=".json,application/json" style="display:none"></div>'
-    + '<p class="mini" style="margin:8px 0 0">Dữ liệu tự lưu ngay trên thiết bị này. <b>Sao lưu (tải JSON)</b> dùng để chuyển sang máy khác hoặc giữ bản dự phòng định kỳ (nên làm cuối mỗi ngày); sang máy mới thì bấm <b>Nhập JSON</b>.</p></div>';
+    + '<p class="mini" style="margin:8px 0 0">' + (typeof DB === 'object' && DB.phien()
+      ? 'Dữ liệu lưu trên máy này và tự đồng bộ (đã mã hoá) với các máy khác đã đăng nhập. <b>Sao lưu (tải JSON)</b> để giữ thêm bản dự phòng định kỳ.'
+      : 'Dữ liệu tự lưu ngay trên thiết bị này. <b>Sao lưu (tải JSON)</b> dùng để chuyển sang máy khác hoặc giữ bản dự phòng định kỳ (nên làm cuối mỗi ngày); sang máy mới thì bấm <b>Nhập JSON</b>.') + '</p></div>';
   capNhatTrangThai();
 }
 (function () {

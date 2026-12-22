@@ -102,12 +102,13 @@ if (PAGE === 'nv') {
   RENDERERS.nv = () => { if (nvMo && typeof renderNV === 'function') renderNV(); };
   /* quay lại bằng nút Back (trang lưu sẵn trong bộ nhớ đệm) cũng phải hỏi lại */
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-  document.addEventListener('DOMContentLoaded', () => khoaMoHop());
-  if (document.readyState !== 'loading') khoaMoHop();
+  /* chờ đăng nhập xong mới hỏi; tài khoản nhân viên thì không vào được trang này */
+  document.addEventListener('DOMContentLoaded', () => DN.khiMo(() => (DN.laNhanVien() ? DN.chanNhanVien() : khoaMoHop())));
 }
 
 /* ---------- Đổi mật khẩu ở trang Cài đặt ---------- */
 function khoaTheCai() {
+  if (typeof DN === 'object' && DN.laNhanVien()) return '';
   const co = !!khoaDoc();
   return '<div class="card" id="khoa-card" style="margin-bottom:14px"><div class="c-head"><h3>Mật khẩu trang Nhân viên</h3></div>'
     + '<p class="help" style="margin:0 0 8px">' + (co ? 'Đã đặt mật khẩu. Đổi mật khẩu cần nhập mật khẩu hiện tại.' : 'Chưa đặt mật khẩu. Bạn cũng có thể đặt ngay khi mở trang Nhân viên.') + ' Mật khẩu chỉ lưu trên máy này (dạng mã hoá), không có trong file sao lưu.</p>'

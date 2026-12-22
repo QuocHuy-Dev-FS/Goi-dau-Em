@@ -87,6 +87,7 @@
   #btnQClose{display:inline-flex}
   /* chấm vàng thay cho dòng chữ “đã tự lưu” */
   #dirty{font-size:0;width:8px;height:8px;padding:0;background:var(--amber);flex:none}
+  #dirty.ok{background:var(--green)}
   /* "Đặt lịch" đã có nút + ở giữa thanh tab; thanh trên có ảnh đại diện + tên trang kiểu serif */
   #btnNew{display:none}
   .tb-av{display:block}

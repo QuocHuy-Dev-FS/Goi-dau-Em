@@ -136,4 +136,7 @@ dialog.khoa.sai{animation:khoa-lac .35s}
 .k-err{min-height:20px;font-size:13.5px;font-weight:600;color:var(--red-x)}
 .k-act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #nv-khoa-lai{margin-top:10px}
+/* Chờ đăng nhập: chưa cho thấy dữ liệu */
+body.dn-cho .main,body.dn-cho #sb,body.dn-cho #bnav{visibility:hidden}
+#dirty.ok{color:var(--green);background:var(--green-bg)}
 @media print{body.nv-khoa #wrap{visibility:hidden}dialog.khoa{display:none}}

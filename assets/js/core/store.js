@@ -58,11 +58,14 @@ function setDirty(on) {
   const b = $('dirty'); if (!b) return;
   b.style.display = on ? 'inline-flex' : 'none';
   b.textContent = loiTuLuu ? 'chưa lưu được trên máy' : 'đã tự lưu trên máy';
+  if (typeof DB === 'object') DB.veNhan();
 }
 function luuTrenMay() {
+  if (typeof DB === 'object') DB.truocKhiLuu();
   state.savedAt = new Date().toISOString();
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ data: state })); loiTuLuu = false; }
   catch (e) { loiTuLuu = true; }
+  if (typeof DB === 'object') DB.sauKhiLuu();
 }
 const save = () => { luuTrenMay(); setDirty(true); if (typeof capNhatTrangThai === 'function') capNhatTrangThai(); };
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
