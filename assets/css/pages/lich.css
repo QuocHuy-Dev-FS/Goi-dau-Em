@@ -46,6 +46,16 @@
 .slot{min-height:48px;border-radius:12px;border:1px solid #C5DEBF;background:var(--green-bg);color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;transition:background var(--t-fast),color var(--t-fast),transform var(--t-fast)}
 .slot.full{background:#F3EDE0;border-color:var(--line);color:#8B7D70;text-decoration:line-through;font-weight:500}
 .slot.sel{background:var(--grad-pri);color:#fff;border-color:var(--red);text-decoration:none}
+/* gợi ý khách đã lưu khi gõ tên trong form đặt lịch */
+.goiy{display:flex;flex-direction:column;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:var(--shadow)}
+.goiy:empty{display:none}
+.gy{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;border:0;border-bottom:1px solid var(--line-2);background:none;text-align:left}
+.gy:last-child{border-bottom:0}
+.gy b{min-width:0;overflow-wrap:anywhere;color:var(--red)}
+.gy span{flex:none;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.gy.on{background:var(--gold-bg)}
+@media (hover:hover){.gy:hover{background:var(--gold-bg)}}
+.gy-more{padding:6px 12px}
 .svc-grp{margin:0 0 10px}
 .svc-grp>.lbl{display:block;margin:0 0 6px}
 .svc{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 13px;margin:0 6px 6px 0;min-height:54px;min-width:132px;max-width:100%;transition:border-color var(--t-fast),background var(--t-fast),transform var(--t-fast)}
