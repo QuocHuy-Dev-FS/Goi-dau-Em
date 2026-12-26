@@ -4,25 +4,39 @@ const DB = (() => {
   const BAT = typeof DONG_BO === 'object' && !!DONG_BO.repo && !!(window.crypto && crypto.subtle) && /^https?:$/.test(location.protocol);
   const API = 'https://api.github.com';
   const TEP_KEY = LS + ':tep';   /* bản file đã mã hoá đọc gần nhất */
-  const GOC_KEY = LS + ':goc';   /* dữ liệu lúc đồng bộ gần nhất, dùng để gộp */
   const THOAT_KEY = LS + ':thoat';
   let P = null;                  /* phiên đăng nhập: {uid, priv, raw, khoa, token, acc, role} */
-  let rawCuoi = null; try { rawCuoi = localStorage.getItem(LOCAL_KEY); } catch (e) { }
+  let rawCuoi = null;            /* nội dung LOCAL_KEY mà state trên trang này đang dựa vào */
+  let gocNho = null;             /* bản gốc chưa ghi xuống máy được: giữ tạm, lần lưu tới ghi cùng dữ liệu */
+  const chot = () => { try { rawCuoi = localStorage.getItem(LOCAL_KEY); } catch (e) { } if (!loiTuLuu) gocNho = null; };
+  chot();
   let tinh = '', loiCuoi = '', lucCuoi = 0, hen = null, dangChay = null;
   const nghe = [];
 
   const loi = (ma, chu) => Object.assign(new Error(chu || ma), { ma: ma });
   const ls = {
     doc: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
-    ghi: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+    ghi: (k, v) => ghiKhoi([[k, JSON.stringify(v)]]),
     xoa: k => { try { localStorage.removeItem(k); } catch (e) { } }
   };
 
   /* ---- phần dữ liệu được chia sẻ (bỏ giờ lưu và bản hoàn tác, mỗi máy tự giữ) ---- */
   const du = x => { const s = chuanHoa(x ? clone(x) : null); delete s.savedAt; delete s.undo; return s; };
-  const docMay = () => { const o = ls.doc(LOCAL_KEY); return du(o && o.data ? o.data : state); };
-  const docGoc = () => ls.doc(GOC_KEY);
-  const ghiGoc = d => ls.ghi(GOC_KEY, d);
+  /* gộp phần thẻ khác vừa ghi vào phần đang có trên trang này */
+  const gopThe = d => GOP.gop3(du(tachBan(rawCuoi).d), du(state), du(d));
+  function docMay() {
+    const cur = docBan(LOCAL_KEY);
+    if (!cur.d) return du(state);
+    if (!loiTuLuu) return du(cur.d);
+    return cur.raw === rawCuoi ? du(state) : gopThe(cur.d); /* bộ nhớ đầy: bản trong máy đang cũ hơn trang này */
+  }
+  const docGoc = () => gocNho || docBan(GOC_KEY).d;
+  function ghiGoc(d) {
+    if (!loiTuLuu && ls.ghi(GOC_KEY, d)) { gocNho = null; return; }
+    gocNho = d; /* dữ liệu chưa xuống máy thì bản gốc cũng chưa */
+    if (!loiTuLuu) { loiTuLuu = true; setDirty(true); } /* bản gốc cũ còn lại sẽ làm lần sau ghi ngược: phải báo và thử lại cả hai */
+  }
+  const gocCho = () => gocNho ? [[GOC_KEY, JSON.stringify(gocNho)]] : [];
 
   /* ---- GitHub ---- */
   async function goi(url, o) {
@@ -101,23 +115,17 @@ const DB = (() => {
   const vao = async (ph, tep) => { P = await moTep(ph, tep); return P; };
 
   /* ---- ghi vào máy ---- */
-  function ghiMay() {
-    state.savedAt = new Date().toISOString();
-    try { rawCuoi = JSON.stringify({ data: state }); localStorage.setItem(LOCAL_KEY, rawCuoi); loiTuLuu = false; } catch (e) { loiTuLuu = true; }
-  }
+  function ghiMay() { ghiXuongMay(gocCho()); chot(); }
   /* store.js gọi trước khi lưu: nếu thẻ khác vừa ghi thì gộp vào, tránh đè mất */
   function truocKhiLuu() {
-    if (!P) return;
     let cur = null; try { cur = localStorage.getItem(LOCAL_KEY); } catch (e) { }
     if (!cur || cur === rawCuoi) return;
-    try {
-      const undo = state.undo;
-      state = chuanHoa(GOP.gop3(rawCuoi ? du(JSON.parse(rawCuoi).data) : du(null), du(state), du(JSON.parse(cur).data)));
-      state.undo = undo;
-    } catch (e) { }
+    const d = tachBan(cur).d; if (!d) return;
+    const undo = state.undo;
+    state = chuanHoa(gopThe(d)); state.undo = undo;
   }
   function sauKhiLuu() {
-    try { rawCuoi = localStorage.getItem(LOCAL_KEY); } catch (e) { }
+    chot();
     if (P) { dat('cho'); henDongBo(8000); }
   }
 
@@ -145,7 +153,11 @@ const DB = (() => {
       const d = await docTep(P.token);
       if (d.khong) throw loi('mat', 'Không thấy file dữ liệu trên GitHub.');
       if (!d.tuoi) throw loi('mang', 'GitHub đang bận. Sẽ thử lại sau.');
-      P = await moTep(P, d.tep).catch(e => { nhoTep(d.tep, d.sha); throw e; }); /* nhớ bản mới để tài khoản đã xoá / mật khẩu cũ không dùng lại được */
+      P = await moTep(P, d.tep).catch(async e => {
+        const ph = e.ma === 'doimk' ? await docPhien() : null; /* thẻ khác trên máy này vừa đổi mật khẩu thì phiên đã lưu có khoá mới */
+        if (ph && ph.uid === P.uid) try { return await moTep(ph, d.tep); } catch (er) { }
+        nhoTep(d.tep, d.sha); throw e; /* nhớ bản mới để tài khoản đã xoá / mật khẩu cũ không dùng lại được */
+      });
       const xa = du(await MH.moJson(P.khoa, d.tep.data));
       const goc = docGoc();
       /* máy chưa đồng bộ lần nào: chỗ khác nhau thì ưu tiên dữ liệu chung */
@@ -158,8 +170,8 @@ const DB = (() => {
       } else nhoTep(d.tep, d.sha);
       if (dangBan()) { ghiGoc(dau); henDongBo(6000); return false; }
       const gio = docMay(), kq = GOP.gop3(dau, gio, moi);
-      ghiGoc(moi);
-      if (!GOP.bang(kq, gio)) apDung(kq);
+      /* dữ liệu máy và bản gốc phải khớp nhau, nếu không lần sau bản cũ bị hiểu là thay đổi mới của máy này */
+      if (loiTuLuu || !GOP.bang(kq, gio)) { gocNho = moi; apDung(kq); } else ghiGoc(moi);
       if (!GOP.bang(kq, moi)) henDongBo(3000);
       return true;
     }
@@ -173,7 +185,8 @@ const DB = (() => {
     dangChay = khoaThe(chay).then(xong => { loiCuoi = ''; if (xong) lucCuoi = Date.now(); dat(xong ? 'xong' : 'cho'); return xong; })
       .catch(e => {
         if (e.ma === 'bo') return roiDi(true);
-        if (e.ma === 'doimk') return xoaPhien().then(() => location.reload());
+        /* mật khẩu đã đổi: xoá dữ liệu trên máy; còn thay đổi chưa gửi thì chỉ đăng xuất, đăng nhập lại là gửi được */
+        if (e.ma === 'doimk') return chuaGui() ? xoaPhien().then(() => location.reload()) : roiDi();
         loiCuoi = e.message; dat('loi');
         if (e.ma === 'token') toast(e.message + ' Chủ tiệm vào Cài đặt để thay mã.', 'err');
         return false;
@@ -235,7 +248,7 @@ const DB = (() => {
     P = null; clearTimeout(hen);
     await xoaPhien();
     try {
-      Object.keys(localStorage).forEach(k => { if (k === LOCAL_KEY || k === GOC_KEY || k === BAK_KEY || k === LS || k.indexOf(LS + ':autosave:') === 0) localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(k => { if (k === LOCAL_KEY || k === GOC_KEY || k === BAK_KEY || k === LS || k.indexOf(HONG_KEY) === 0 || k.indexOf(LS + ':autosave:') === 0) localStorage.removeItem(k); });
       localStorage.setItem(THOAT_KEY, String(Date.now()));
       sessionStorage.removeItem(HANDOFF_KEY);
     } catch (e) { }
@@ -246,7 +259,8 @@ const DB = (() => {
   const NHAN = { cho: 'chờ đồng bộ', dang: 'đang đồng bộ…', xong: 'đã đồng bộ', loi: 'chưa đồng bộ được' };
   function dat(t) { tinh = t; veNhan(); nghe.forEach(f => f()); }
   function veNhan() {
-    const b = $('dirty'); if (!b || !P || loiTuLuu) return;
+    const b = $('dirty'); if (!b || !P) return;
+    if (loiTuLuu) { b.style.display = 'inline-flex'; b.textContent = 'chưa lưu được trên máy'; b.classList.remove('ok'); return; }
     b.style.display = 'inline-flex'; b.textContent = NHAN[tinh] || 'đã đồng bộ'; b.classList.toggle('ok', tinh === 'xong');
   }
 
@@ -258,7 +272,7 @@ const DB = (() => {
   }
   return {
     BAT, docTep, tepNho, nhoTep, docPhien, ghiPhien, xoaPhien, vao, moTep, suaTep, kiemKho, thietLap, dongBo, roiDi, chuaGui, docGoc, ghiGoc, docMay, du, apDung,
-    truocKhiLuu, sauKhiLuu, veNhan, daNap: raw => { rawCuoi = raw; },
+    truocKhiLuu, sauKhiLuu, gocCho, veNhan, daNap: raw => { rawCuoi = raw; },
     khiDoi: f => nghe.push(f), phien: () => P,
     tinhTrang: () => ({ t: tinh, loi: loiCuoi, luc: lucCuoi })
   };

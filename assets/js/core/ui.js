@@ -1,7 +1,17 @@
 'use strict';
 /* Thành phần giao diện dùng chung: toast, hộp thoại */
+/* Hộp thoại đang mở che mọi thứ bên ngoài, nên khung thông báo phải nằm trong hộp thoại đó.
+   Giữ sẵn tham chiếu: nếu hộp thoại bị gỡ khỏi trang thì thông báo sau vẫn gắn lại được. */
+const _toasts = $('toasts');
+function datToast() {
+  if (!_toasts) return;
+  const mo = document.querySelectorAll('dialog[open]'), cha = mo.length ? mo[mo.length - 1] : document.body;
+  if (_toasts.parentNode !== cha) cha.appendChild(_toasts);
+}
+document.addEventListener('close', datToast, true);
 function toast(msg, type, act) {
-  const box = $('toasts'); if (!box) return;
+  const box = _toasts; if (!box) return;
+  datToast();
   type = type || 'info';
   const t = document.createElement('div');
   t.className = 'toast ' + type;
@@ -30,6 +40,7 @@ function dlg(o) {
   ca.textContent = o.cancel || 'Huỷ';
   _dlgOk = o.onOk || null;
   if (!d.open) d.showModal();
+  datToast();
   (o.danger ? ca : ok).focus();
 }
 function ask(title, body, okLabel, onOk, danger) { dlg({ title: title, body: body, ok: okLabel, onOk: onOk, danger: danger }); }
@@ -37,5 +48,5 @@ function info(title, body) { dlg({ title: title, body: body, ok: 'Đã hiểu', 
 $('dlg-ok').onclick = () => { const f = _dlgOk; _dlgOk = null; $('dlg').close(); if (f) f(); };
 $('dlg-cancel').onclick = () => { _dlgOk = null; $('dlg').close(); };
 $('dlg').addEventListener('click', e => { if (e.target === e.currentTarget) { _dlgOk = null; e.currentTarget.close(); } });
-$('dlg').addEventListener('close', () => { _dlgOk = null; });
+$('dlg').addEventListener('close', () => { if (!$('dlg').open) _dlgOk = null; }); /* đang mở lại cho câu hỏi kế tiếp thì giữ */
 

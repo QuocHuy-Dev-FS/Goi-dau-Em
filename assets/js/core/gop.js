@@ -37,6 +37,21 @@ const GOP = (() => {
     }
     return m;
   }
-  return { gop3: (goc, may, xa) => gop(goc, may, xa, []), bang: bang };
+  /* Hai máy cùng thu tiền một lịch thì mỗi máy ghi một lượt trừ thẻ: gộp xong chỉ giữ một, khớp với lịch được giữ.
+     Sổ của một bên đã sai sẵn từ trước thì để nguyên, không tự đổi số dư cũ. */
+  const luotTru = d => { const o = Object.create(null); (d && Array.isArray(d.the) ? d.the : []).forEach(t => { if (t && t.loai === 'dung' && t.lich) (o[t.lich] = o[t.lich] || []).push(t); }); return o; };
+  const duocTru = (d, id) => { const b = (d && d.lich || {})[id]; return b && (b.tt !== 'xong' || (b.thu && b.thu.pt !== 'the')) ? 0 : 1; };
+  function motLuotTru(kq, may, xa) {
+    const K = luotTru(kq), thua = Object.keys(K).filter(id => K[id].length > duocTru(kq, id));
+    if (!thua.length) return kq;
+    const M = luotTru(may), X = luotTru(xa), dung = (d, o, id) => (o[id] || []).length <= duocTru(d, id), bo = [];
+    thua.filter(id => dung(may, M, id) && dung(xa, X, id)).forEach(id => {
+      const thu = ((kq.lich || {})[id] || {}).thu, khop = t => thu && t.so === thu.gia ? 0 : 1;
+      const ds = K[id].slice().sort((a, b) => khop(a) - khop(b) || (a.id < b.id ? -1 : 1));
+      bo.push.apply(bo, ds.slice(duocTru(kq, id)));
+    });
+    return bo.length ? Object.assign({}, kq, { the: kq.the.filter(t => bo.indexOf(t) < 0) }) : kq;
+  }
+  return { gop3: (goc, may, xa) => motLuotTru(gop(goc, may, xa, []), may, xa), bang: bang };
 })();
 if (typeof module !== 'undefined') module.exports = GOP;

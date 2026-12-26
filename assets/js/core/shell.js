@@ -47,7 +47,7 @@ const BNAV_R = [['khach', 'Khách', 'user']];
     + '<button class="sb-col" id="btnCollapse" type="button" aria-controls="sb">' + svgI('panel') + '<span class="tx">Thu gọn menu</span></button>'
     + '<div class="sb-foot"><a class="ph" id="sb-ph" href="tel:0707789720">0707 789 720</a>'
     + '<div class="soc"><a id="sb-fb" href="https://www.facebook.com/profile.php?id=61586239890544" target="_blank" rel="noopener">Facebook</a></div>'
-    + '<div id="sb-ver">v1.0</div></div>', 'sb');
+    + '<div id="sb-ver">v1.3</div></div>', 'sb');
 
   /* khu chính: topbar + thanh hoàn tác + nội dung trang */
   const main = E('div', 'main');

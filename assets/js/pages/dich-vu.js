@@ -4,11 +4,11 @@ const RC = { dv: { nh: 'all' } };
 let RF = null; /* dịch vụ đang mở trong form */
 
 function dvCard(r) {
-  let h = '<div class="card" id="rec-' + r.id + '"><div class="c-head"><div style="min-width:0"><h3 style="margin:0">' + esc(r.ten) + '</h3><div class="row" style="gap:6px;margin-top:4px">'
+  let h = '<div class="card" id="rec-' + esc(r.id) + '"><div class="c-head"><div style="min-width:0"><h3 style="margin:0">' + esc(r.ten) + '</h3><div class="row" style="gap:6px;margin-top:4px">'
     + '<span class="tag">' + esc(r.nh) + '</span>' + (r.them ? '<span class="tag o">dịch vụ thêm</span>' : (r.ph > 0 ? '<span class="tag">⏱ ' + r.ph + ' phút</span>' : '<span class="tag x">chưa có thời lượng</span>')) + (r.giuong ? '<span class="tag gr">dùng giường gội</span>' : '') + (r.nw ? '<span class="tag o">cần điền thông tin</span>' : '')
     + '</div></div><div class="c-cost">' + (r.gb > 0 ? d0(r.gb) + '<small>giá bán</small>' : '<span class="mini">chưa có giá</span>') + '</div></div>';
   if (r.mt) h += '<div class="mini" style="margin:6px 0">' + esc(r.mt) + '</div>';
-  h += '<div class="c-acts no-print"><button class="btn sm" type="button" data-ra="edit" data-id="' + r.id + '">' + ic('edit', 'sm') + ' Sửa</button><button class="btn sm" type="button" data-ra="dup" data-id="' + r.id + '">Nhân bản</button><button class="btn sm" type="button" data-ra="del" data-id="' + r.id + '">' + ic('trash', 'sm') + ' Xoá</button></div></div>';
+  h += (typeof DN !== 'object' || !DN.laNhanVien() ? '<div class="c-acts no-print"><button class="btn sm" type="button" data-ra="edit" data-id="' + esc(r.id) + '">' + ic('edit', 'sm') + ' Sửa</button><button class="btn sm" type="button" data-ra="dup" data-id="' + esc(r.id) + '">Nhân bản</button><button class="btn sm" type="button" data-ra="del" data-id="' + esc(r.id) + '">' + ic('trash', 'sm') + ' Xoá</button></div>' : '') + '</div>';
   return h;
 }
 
@@ -20,6 +20,7 @@ function renderDV() {
   const rows = all.filter(r => RC.dv.nh === 'all' || r.nh === RC.dv.nh);
   $('dv-list').innerHTML = rows.length ? rows.map(dvCard).join('') : '<div class="note" style="grid-column:1/-1">Chưa có dịch vụ nào trong nhóm này.</div>';
   renderDvForm();
+  const _dvAdd = $('dv-add'); if (_dvAdd) _dvAdd.style.display = (typeof DN === 'object' && DN.laNhanVien()) ? 'none' : '';
 }
 
 /* --- form dịch vụ --- */
@@ -38,8 +39,8 @@ function renderDvForm() {
     + '<div class="g3"><div class="fld"><label for="rf-ten">Tên dịch vụ</label><input type="text" id="rf-ten" value="' + esc(RF.ten) + '"></div>'
     + '<div class="fld"><label for="rf-nh">Nhóm</label><input type="text" id="rf-nh" list="rf-nhs" value="' + esc(RF.nh) + '"><datalist id="rf-nhs">' + nhs.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist></div>'
     + '<div class="fld"><label for="rf-gb">Giá bán (đ)</label><input type="text" inputmode="numeric" id="rf-gb" value="' + (RF.gb > 0 ? fmtMoney(RF.gb) : '') + '" placeholder="0"></div></div>'
-    + '<div class="g3" style="margin-top:10px"><div class="fld"><label for="rf-ph">Thời lượng (phút)</label><input type="text" inputmode="numeric" id="rf-ph" value="' + (RF.ph || '') + '" placeholder="VD: 60"><span class="help">Quyết định ô giờ bị giữ trên timeline.</span></div>'
-    + '<div class="fld"><label for="rf-don">Phút dọn dẹp sau khi làm</label><input type="text" inputmode="numeric" id="rf-don" value="' + RF.don + '" placeholder="Để trống = dùng mặc định (' + (cfg().don || 0) + ')"></div>'
+    + '<div class="g3" style="margin-top:10px"><div class="fld"><label for="rf-ph">Thời lượng (phút)</label><input type="text" inputmode="numeric" id="rf-ph" value="' + esc(RF.ph || '') + '" placeholder="VD: 60"><span class="help">Quyết định ô giờ bị giữ trên timeline.</span></div>'
+    + '<div class="fld"><label for="rf-don">Phút dọn dẹp sau khi làm</label><input type="text" inputmode="numeric" id="rf-don" value="' + esc(RF.don) + '" placeholder="Để trống = dùng mặc định (' + esc(cfg().don || 0) + ')"></div>'
     + '<div class="fld"><label>Tuỳ chọn</label><label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="rf-giuong"' + (RF.giuong ? ' checked' : '') + '> Cần giường gội</label><label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="rf-them"' + (RF.them ? ' checked' : '') + '> Là dịch vụ thêm (cộng vào gói khác)</label></div></div>'
     + '<div class="fld" style="margin-top:10px"><label for="rf-mt">Mô tả hiển thị</label><textarea id="rf-mt" rows="2">' + esc(RF.mt) + '</textarea></div>'
     + '<div class="row end" style="margin-top:12px"><button class="btn" type="button" id="rf-cancel">Huỷ</button><button class="btn pri" type="button" id="rf-save">Lưu</button></div></div>';
@@ -95,7 +96,7 @@ $('s-dv').addEventListener('click', e => {
   const a = el.dataset.ra, id = el.dataset.id;
   if (a === 'edit') openDvForm(id); else if (a === 'dup') dupDv(id); else if (a === 'del') delDv(id);
 });
-$('dv-add').onclick = () => openDvForm('');
+$('dv-add').onclick = () => { if (typeof DN === 'object' && DN.laNhanVien()) return; openDvForm(''); };
 $('dv-xls').onclick = () => {
   const rows = [['Nhóm', 'Dịch vụ', 'Thời lượng (phút)', 'Cần giường', 'Dịch vụ thêm', 'Giá bán', 'Mô tả']];
   vList().forEach(r => rows.push([r.nh, r.ten, r.ph || '', r.giuong ? 'Có' : '', r.them ? 'Có' : '', r.gb || 0, r.mt || '']));

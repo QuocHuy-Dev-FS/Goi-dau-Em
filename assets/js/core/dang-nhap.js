@@ -5,6 +5,7 @@ const DN = (() => {
   const CHUA_KEY = 'em-chua-dong-bo'; /* vừa kiểm tra thấy chưa bật: 5 phút sau mới hỏi GitHub lại */
   const MK_MIN = 12;
   let moXong; const san = new Promise(r => { moXong = r; });
+  const DAY = 'Bộ nhớ trình duyệt trên máy này đã đầy nên chưa cất được dữ liệu của tiệm. Hãy thử trình duyệt khác hoặc máy khác.';
   let the = null;
 
   const phien = () => DB.phien();
@@ -45,13 +46,13 @@ const DN = (() => {
         const kq = await MH.dangNhap(t.tep, user, mk);
         const khoa = await MH.khoaAes(await MH.goKhoa(kq.nguoi, kq.priv));
         const xa = DB.du(await MH.moJson(khoa, t.tep.data));
-        DB.nhoTep(t.tep, t.sha);
+        if (!DB.nhoTep(t.tep, t.sha)) throw new Error(DAY);
         d.remove();
         await lanDau(xa);
         await DB.ghiPhien(kq.nguoi.id, kq.priv); /* ghi phiên sau cùng: từ đây mới bắt đầu đồng bộ */
         location.reload();
       } catch (er) {
-        if (!d.isConnected) { toast(er.message || 'Chưa đăng nhập được, tải lại trang rồi thử lại.', 'err'); return; }
+        if (!d.isConnected) { dlg({ title: 'Chưa đăng nhập được', body: '<p>' + esc(er.message || 'Tải lại trang rồi thử lại.') + '</p>', ok: 'Thử lại', cancel: null, onOk: () => location.reload() }); return; }
         ok.disabled = false; ok.textContent = 'Đăng nhập';
         if (er.message === 'sai') { loi('Tên đăng nhập hoặc mật khẩu chưa đúng.'); $('dn-mk').value = ''; $('dn-mk').focus(); rung(d); }
         else loi(er.message);
@@ -65,9 +66,8 @@ const DN = (() => {
     if (DB.docGoc()) return;
     const may = DB.docMay(), rieng = !GOP.bang(may, DB.du(null));
     if (rieng && await hoiGop(may)) return; /* lượt đồng bộ đầu tiên sẽ gộp */
-    if (rieng) localStorage.setItem(BAK_KEY, JSON.stringify(may));
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ data: xa }));
-    DB.ghiGoc(xa);
+    /* cất đủ cả bản riêng, dữ liệu tiệm và bản gốc; thiếu chỗ thì không đổi gì */
+    if (!catBanHong() || !ghiKhoi((rieng ? [[BAK_KEY, JSON.stringify(may)]] : []).concat([[LOCAL_KEY, JSON.stringify({ data: xa })], [GOC_KEY, JSON.stringify(xa)]]))) throw new Error(DAY);
   }
   const hoiGop = may => new Promise(ok => {
     const d = hop('dn-gop', '<div class="kf"><h2>Máy này đang có dữ liệu riêng</h2>'
@@ -76,9 +76,10 @@ const DN = (() => {
     d.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; d.remove(); ok(b.dataset.g === '1'); });
   });
 
-  function chanNhanVien() {
+  function chanNhanVien(msg) {
+    if ($('dn-chan')) return;
     hop('dn-chan', '<div class="kf"><div class="k-ic">' + ic('lock') + '</div><h2>Trang này chỉ dành cho chủ tiệm</h2>'
-      + '<p class="help">Tài khoản của bạn là nhân viên nên không mở được trang lương và hoa hồng.</p>'
+      + '<p class="help">' + (msg || 'Tài khoản của bạn là nhân viên nên không xem được trang này.') + '</p>'
       + '<div class="k-act"><a class="btn pri" href="index.html">Về trang Hôm nay</a></div></div>');
   }
 

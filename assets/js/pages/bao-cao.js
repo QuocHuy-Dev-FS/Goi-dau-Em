@@ -14,7 +14,7 @@ function bcRange() {
 function bcData() {
   const [tu, den] = bcRange();
   const all = lichList().filter(b => b.ngay >= tu && b.ngay <= den), done = all.filter(b => b.tt === 'xong' && b.thu);
-  const dvs = {}; done.forEach(b => (b.dvs || []).forEach(id => { const s = dvs[id] = dvs[id] || { n: 0, rev: 0 }; s.n++; s.rev += V[id] ? V[id].gb || 0 : 0; }));
+  const dvs = {}; done.forEach(b => { const g = giaNiemYet(b); (b.dvs || []).forEach((id, i) => { const s = dvs[id] = dvs[id] || { n: 0, rev: 0 }; s.n++; s.rev += g[i]; }); });
   const nvs = {}; state.nv.forEach(n => { nvs[n.id] = { n: 0, min: 0, rev: 0, hh: 0, tip: 0, shift: 0 }; });
   done.forEach(b => { const s = nvs[b.nv]; if (!s) return; s.n++; s.min += bkPh(b); s.rev += b.thu.gia || 0; s.hh += b.thu.hoaHong || 0; s.tip += b.thu.tip || 0; });
   for (let d = tu; d <= den && d <= addDays(today(), 400); d = addDays(d, 1)) state.nv.forEach(n => { const sh = shiftOf(n, d); if (sh && !nghiCua(n, d) && gioMo(d)) nvs[n.id].shift += sh.den - sh.tu; });
@@ -22,6 +22,7 @@ function bcData() {
   return { tu: tu, den: den, all: all, done: done, dvs: dvs, nvs: nvs, src: src };
 }
 function renderBC() {
+  if (typeof DN === 'object' && DN.laNhanVien()) { $('bc-bar').innerHTML = ''; $('bc-body').innerHTML = ''; DN.chanNhanVien('Tài khoản của bạn là nhân viên nên không xem được trang Báo cáo.'); return; }
   const M = [['day', 'Hôm nay'], ['week', 'Tuần này'], ['month', 'Tháng này'], ['prev', 'Tháng trước'], ['custom', 'Tuỳ chọn']];
   const [tu, den] = bcRange();
   $('bc-bar').innerHTML = '<span class="seg" role="group">' + M.map(x => '<button type="button" data-m="' + x[0] + '" class="' + (BCS.mode === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</span>'

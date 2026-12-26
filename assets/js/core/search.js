@@ -2,18 +2,19 @@
 /* Tìm kiếm toàn cục trên thanh trên */
 function timKiem(q) {
   const k = noAcc(q.trim()); if (k.length < 1) return [];
-  const m = s => noAcc(String(s || '')).indexOf(k) >= 0, out = [], dg = q.replace(/\D/g, '');
+  const m = s => noAcc(String(s || '')).indexOf(k) >= 0, out = [], dg = chuSo(q);
   vList().filter(r => m(r.ten)).slice(0, 5).forEach(r => out.push({ t: 'dv', id: r.id, l: r.ten, s: 'Dịch vụ · ' + r.nh }));
-  state.nv.filter(n => m(n.ten) || (dg.length > 2 && String(n.sdt || '').replace(/\D/g, '').indexOf(dg) >= 0)).slice(0, 4).forEach(n => out.push({ t: 'nv', id: n.id, l: n.ten, s: 'Nhân viên' }));
-  khList().filter(x => m(x.ten) || (dg.length > 2 && String(x.sdt || '').replace(/\D/g, '').indexOf(dg) >= 0)).slice(0, 5).forEach(x => out.push({ t: 'khach', id: x.id, l: x.ten + (x.sdt ? ' · ' + x.sdt : ''), s: 'Khách hàng' }));
-  lichList().filter(b => m((b.kh && b.kh.ten) || '') || (dg.length > 2 && String((b.kh && b.kh.sdt) || '').replace(/\D/g, '').indexOf(dg) >= 0)).sort((a, b) => a.ngay < b.ngay ? 1 : -1).slice(0, 6).forEach(b => out.push({ t: 'lich', id: b.id, l: khTen(b) + ' · ' + hm(b.bd), s: 'Lịch ' + dmy(b.ngay) + ' · ' + dvNgan(b) }));
+  state.nv.filter(n => m(n.ten) || (dg.length > 2 && khopSdt(n.sdt, q))).slice(0, 4).forEach(n => out.push({ t: 'nv', id: n.id, l: n.ten, s: 'Nhân viên' }));
+  khList().filter(x => m(x.ten) || (dg.length > 2 && khopSdt(x.sdt, q))).slice(0, 5).forEach(x => out.push({ t: 'khach', id: x.id, l: x.ten + (x.sdt ? ' · ' + x.sdt : ''), s: 'Khách hàng' }));
+  lichList().filter(b => m((b.kh && b.kh.ten) || '') || (dg.length > 2 && khopSdt(b.kh && b.kh.sdt, q))).sort((a, b) => theoGio(b, a)).slice(0, 6).forEach(b => out.push({ t: 'lich', id: b.id, l: khTen(b) + ' · ' + hm(b.bd), s: 'Lịch ' + dmy(b.ngay) + ' · ' + dvNgan(b) }));
   return out;
 }
 function moKetQua(r) {
   $('qres').classList.remove('on'); $('q').value = '';
   if (r.t === 'lich') { const b = state.lich[r.id]; if (b) go('lich', { h: { ngay: b.ngay, sel: b.id } }); }
   else if (r.t === 'dv') go('dv', { h: { nhAll: 1, flash: r.id } });
-  else go(r.t === 'nv' ? 'nv' : 'khach');
+  else if (r.t === 'khach') go('khach', { h: { flash: r.id } });
+  else go('nv');
 }
 (function () {
   const q = $('q'), box = $('qres'); let list = [];

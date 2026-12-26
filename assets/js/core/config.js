@@ -1,7 +1,7 @@
 'use strict';
 /* Dữ liệu gốc: dịch vụ, trạng thái, màu nhân viên */
 /* ================= DỮ LIỆU GỐC (lấy từ menu Êm; chỗ chưa có số liệu để trống / 0 và đánh dấu nw:1) ================= */
-const VERSION = { n: '1.1', d: '16/12/2026' };
+const VERSION = { n: '1.3', d: '26/12/2026' };
 const BRAND = 'Tiệm gội đầu Êm';
 
 /* Đồng bộ giữa các máy: kho GitHub RIÊNG chỉ chứa file dữ liệu đã mã hoá (không dùng kho chứa trang web).

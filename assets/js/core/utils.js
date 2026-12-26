@@ -11,6 +11,8 @@ const d0 = n => nf.format(Math.round(n || 0)) + 'đ';
 const d2 = n => { const v = n || 0; return (v > 0 && v < 10 ? v.toFixed(1).replace('.', ',') : nf.format(Math.round(v))) + 'đ'; };
 const qf = n => { const v = n || 0; return Number.isInteger(v) ? nf.format(v) : String(Math.round(v * 100) / 100).replace('.', ','); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* chỉ nhận link web http/https; thiếu https:// thì thêm vào; còn lại (vd javascript:) trả rỗng */
+const linkWeb = u => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : /^[\w-]+(\.[\w-]+)+([\/?#]|$)/.test(s) ? 'https://' + s : ''; };
 const pctS = n => (n || 0).toFixed(1).replace('.', ',') + '%';
 const trM = n => { const v = Math.round((n || 0) / 100000) / 10; return (v % 1 ? String(v).replace('.', ',') : v) + 'tr'; };
 const noAcc = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -54,8 +56,8 @@ const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return 
 const dow = s => (pd(s).getDay() + 6) % 7;
 const monday = s => addDays(s, -dow(s));
 const hm = m => pad(Math.floor(m / 60) % 24) + ':' + pad(Math.round(m % 60));
-const dmy = s => { const p = String(s).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
-const dmShort = s => { const p = String(s).split('-'); return p[2] + '/' + p[1]; };
+const dmy = s => { const p = String(s).replace(/[^\d-]/g, '').split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+const dmShort = s => { const p = String(s).replace(/[^\d-]/g, '').split('-'); return p[2] + '/' + p[1]; };
 const today = () => ymd(new Date());
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const parseHM = t => { const m = /^(\d{1,2})\s*[:hH]\s*(\d{0,2})$/.exec(String(t || '').trim()); return m ? (+m[1]) * 60 + (+m[2] || 0) : null; };

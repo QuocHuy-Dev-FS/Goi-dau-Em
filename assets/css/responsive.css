@@ -54,7 +54,6 @@
   body{font-size:15px}
   .cards{grid-template-columns:minmax(0,1fr)}
   .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
-  .mrow{grid-template-columns:1fr 1fr}
   .wrap{padding:14px max(14px,var(--sal)) 32px max(14px,var(--sal))}
   h1{font-size:23px}
   h2{font-size:18px}
@@ -160,10 +159,9 @@
   .kpi{padding:10px 12px}
   .kpi .kl{letter-spacing:.06em}
   .kpi .kv{font-size:21px}
-  #bnav a,#bnav button{font-size:10.5px}
+  #bnav a,#bnav button{font-size:11.5px}
   .topbar{gap:6px}
   .tb{padding:0 9px}
-  .mrow{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ---- điện thoại xoay ngang: thanh dưới gọn lại để nhường chiều cao ---- */
@@ -200,7 +198,36 @@
   table.d{font-size:14.5px}
 }
 
-/* form công thức: xếp 2 cột khi hẹp (khai báo cuối để thắng .mrow ở trên) */
-@media (max-width:1100px){
-  .mrow.rf{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+/* bảng thành thẻ trên điện thoại (Khách, Lịch dạng danh sách): không phải kéo ngang */
+@media screen and (max-width:700px){
+  .tbl-wrap.the-nho{overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;margin-bottom:6px}
+  .the-nho table.d,.the-nho tbody{display:block}
+  .the-nho thead{display:none}
+  .the-nho table.d tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;margin:0 0 10px}
+  .the-nho table.d td{display:block;padding:0;border:0;text-align:left;overflow-wrap:anywhere}
+  .the-nho table.d td:empty{display:none}
+  .the-nho table.d td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .the-khach table.d td:first-child,.the-khach table.d td:nth-child(2),.the-khach table.d td:last-child{grid-column:1/-1}
+  .the-khach table.d td:last-child{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:0}
+  .the-khach table.d td:last-child .btn{margin:0}
+  .the-khach table.d td:last-child .btn{grid-column:span 2;justify-content:center;padding-left:6px;padding-right:6px}
+  .the-khach table.d td:last-child .btn:nth-child(n+4){grid-column:span 3}
+  .the-lich table.d td:nth-child(1){font-weight:700;font-size:15px}
+  .the-lich table.d td:nth-child(6){grid-row:1;grid-column:2;justify-self:end}
+  .the-lich table.d td:nth-child(2),.the-lich table.d td:nth-child(3){grid-column:1/-1}
+  .the-lich table.d td:nth-child(5){text-align:right;font-weight:700}
+  /* bảng còn lại: tiêu đề được xuống dòng, ô hẹp bớt để đỡ phải kéo ngang */
+  .tbl-wrap:not(.the-nho) table.d th{white-space:normal;letter-spacing:.03em}
+  .tbl-wrap:not(.the-nho) table.d th,.tbl-wrap:not(.the-nho) table.d td{padding-left:8px;padding-right:8px}
+  #cfg-body table.d th,#cfg-body table.d td{padding-left:5px;padding-right:5px}
+  #cfg-body table.d input:not([type=checkbox]){width:100%;min-width:90px}
+  #cfg-body table.d input[type=time]{width:108px;min-width:0;padding-left:3px;padding-right:2px}
+  #cfg-body table.d input[type=time]::-webkit-calendar-picker-indicator{margin:0;padding:0}
+}
+/* máy tính bảng và cửa sổ hẹp: bảng khách bớt đệm, nút thao tác xuống dòng */
+@media screen and (min-width:701px) and (max-width:1000px){
+  .the-khach table.d th{white-space:normal;letter-spacing:.03em}
+  .the-khach table.d th,.the-khach table.d td{padding-left:6px;padding-right:6px}
+  .the-khach table.d td.acts{min-width:164px}
+  .the-khach table.d td.acts .btn{padding-left:9px;padding-right:9px;min-width:0}
 }

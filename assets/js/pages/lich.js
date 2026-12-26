@@ -8,7 +8,7 @@ function renderLich() {
   /* cảnh báo xung đột sau khi đổi ca/nghỉ/giường */
   const xd = quetXungDot();
   $('lich-warn').innerHTML = xd.length ? '<div class="note err"><b>' + xd.length + ' lịch đang vướng quy định hiện tại</b> (đổi ca, nghỉ phép, bớt giường…). Hệ thống không tự xoá lịch nào, hãy mở từng lịch để dời giờ hoặc đổi nhân viên:<ul style="margin:6px 0 0 18px">'
-    + xd.slice(0, 8).map(x => '<li><a href="#" data-op="' + x.b.id + '">' + dmShort(x.b.ngay) + ' ' + hm(x.b.bd) + ' · ' + esc(khTen(x.b)) + '</a>: ' + esc(x.why) + '</li>').join('')
+    + xd.slice(0, 8).map(x => '<li><a href="#" data-op="' + esc(x.b.id) + '">' + dmShort(x.b.ngay) + ' ' + hm(x.b.bd) + ' · ' + esc(khTen(x.b)) + '</a>: ' + esc(x.why) + '</li>').join('')
     + (xd.length > 8 ? '<li>… và ' + (xd.length - 8) + ' lịch khác</li>' : '') + '</ul></div>' : '';
   /* thanh công cụ */
   const wk = monday(L.ngay);
@@ -23,7 +23,7 @@ function renderLich() {
     + '</div>'
     + '<button class="btn gold" type="button" data-a="quick">' + ic('clock') + '<span class="lb">Đặt nhanh</span></button>'
     + '<span class="seg" role="group" aria-label="Kiểu xem">' + xem('day', 'Ngày') + xem('week', 'Tuần') + xem('month', 'Tháng') + xem('list', 'Danh sách') + '</span>'
-    + '<button class="btn xls" type="button" id="lich-xls" aria-label="Xuất Excel">' + ic('download') + '<span class="lb">Xuất Excel</span></button>';
+    + (typeof DN !== 'object' || !DN.laNhanVien() ? '<button class="btn xls" type="button" id="lich-xls" aria-label="Xuất Excel">' + ic('download') + '<span class="lb">Xuất Excel</span></button>' : '');
   const sideOn = !!(L.form || L.sel);
   $('lich-grid').classList.toggle('has-side', sideOn);
   const side = $('lich-side'); side.style.display = sideOn ? '' : 'none';
@@ -49,7 +49,7 @@ function lichNgayView() {
   state.nv.filter(n => n.off && all.some(b => b.nv === n.id && HOLD(b))).forEach(n => cols.push(n));
   const free = conTrong(ngay, mo, dong);
   const dem = all.filter(HOLD).length;
-  out.push('<div class="legend"><span><b>' + dem + ' lịch</b></span><span>Chạm ô trống để đặt</span><span><i style="background:var(--gold-bg);border-left:4px solid var(--gold)"></i>Đã đặt</span><span><i style="background:var(--blue-bg)"></i>Đã đến</span><span><i style="background:#DDF1E5"></i>Đang làm</span><span><i style="background:#EFEFEF"></i>Hoàn thành</span><span><i style="background:repeating-linear-gradient(135deg,rgba(0,0,0,.2) 0 3px,transparent 3px 6px)"></i>Thời gian dọn</span><span><i style="background:repeating-linear-gradient(135deg,rgba(120,100,80,.3) 0 3px,transparent 3px 6px)"></i>Ngoài ca</span></div>');
+  out.push('<div class="legend"><span><b>' + dem + ' lịch</b></span><span>Chạm ô trống để đặt</span><span><i style="background:var(--gold-bg);border-left:4px solid var(--gold)"></i>Đã đặt</span><span><i style="background:var(--blue-bg)"></i>Đã đến</span><span><i style="background:#E2EFDD"></i>Đang làm</span><span><i style="background:#F1EBE0"></i>Hoàn thành</span><span><i style="background:repeating-linear-gradient(135deg,rgba(0,0,0,.2) 0 3px,transparent 3px 6px)"></i>Thời gian dọn</span><span><i style="background:repeating-linear-gradient(135deg,rgba(120,100,80,.3) 0 3px,transparent 3px 6px)"></i>Ngoài ca</span></div>');
   if (!cols.length) { out.push('<div class="note warn">Chưa có nhân viên nào. Hãy thêm ở mục Nhân viên.</div>'); $('lich-main').innerHTML = out.join(''); return; }
   let g = '<div class="tl" style="--pxh:' + px + 'px;grid-template-columns:var(--tl-ax,54px) repeat(' + cols.length + ',minmax(var(--tl-col,' + (COARSE ? 128 : 112) + 'px),1fr)) var(--tl-cap,66px)">';
   g += '<div class="th corner">Giờ</div>';
@@ -62,7 +62,7 @@ function lichNgayView() {
   const y = m => Math.round((m - mo) / 60 * px);
   cols.forEach(n => {
     const ca = shiftOf(n, ngay), lv = nghiCua(n, ngay);
-    g += '<div class="col" data-nv="' + n.id + '" style="height:' + H + 'px">';
+    g += '<div class="col" data-nv="' + esc(n.id) + '" style="height:' + H + 'px">';
     if (n.off) g += '<div class="off" style="top:0;height:' + H + 'px">Đã nghỉ việc</div>';
     else if (lv) g += '<div class="off lv" style="top:0;height:' + H + 'px">Nghỉ phép' + (lv.ly ? ': ' + esc(lv.ly) : '') + '</div>';
     else if (!ca) g += '<div class="off" style="top:0;height:' + H + 'px">Không có ca</div>';
@@ -73,7 +73,7 @@ function lichNgayView() {
     all.filter(b => b.nv === n.id && HOLD(b)).forEach(b => {
       const top = y(Math.max(b.bd, mo)), hh = Math.max(24, Math.round((bkBusy(b) - Math.max(b.bd, mo)) / 60 * px));
       const bufh = Math.round(bkDon(b) / 60 * px);
-      g += '<div class="bk s-' + b.tt + (L.sel === b.id ? ' sel' : '') + '" data-b="' + b.id + '" style="top:' + top + 'px;height:' + hh + 'px" title="' + esc(khTen(b) + ' · ' + dvNgan(b)) + '">'
+      g += '<div class="bk s-' + esc(b.tt) + (L.sel === b.id ? ' sel' : '') + '" data-b="' + esc(b.id) + '" tabindex="0" role="button" aria-label="Xem lịch ' + hm(b.bd) + ', ' + esc(khTen(b) + ', ' + dvNgan(b)) + '" style="top:' + top + 'px;height:' + hh + 'px" title="' + esc(khTen(b) + ' · ' + dvNgan(b)) + '">'
         + '<b>' + hm(b.bd) + ' ' + esc(khTen(b)) + '</b>' + (hh > 44 ? esc(dvNgan(b)) : '') + (bufh > 2 ? '<span class="buf" style="height:' + bufh + 'px"></span>' : '') + '</div>';
     });
     if (ngay === today() && nowMin() >= mo && nowMin() <= dong) g += '<div class="now" style="top:' + y(nowMin()) + 'px"></div>';
@@ -111,22 +111,29 @@ function lichTuanView() {
       const c = conTrong(d, h0, h0 + 60);
       const cl = !c ? 'hx' : (c.nv <= 0 || c.gh <= 0) ? 'h0' : c.nv === 1 ? 'h1' : 'h2';
       const n = lichNgay(d).filter(b => HOLD(b) && b.bd < h0 + 60 && bkEnd(b) > h0).length;
-      t += '<td class="hc ' + cl + '" data-d="' + d + '" data-h="' + h0 + '" title="' + (c ? c.nv + ' nhân viên rảnh, ' + c.gh + ' giường rảnh, ' + n + ' khách' : '') + '">' + (!c ? '—' : c.nv <= 0 ? 'Đầy' : c.gh <= 0 ? 'Hết giường' : 'Còn ' + c.nv) + '</td>';
+      const chu = !c ? '—' : c.nv <= 0 ? 'Đầy' : c.gh <= 0 ? 'Hết giường' : 'Còn ' + c.nv;
+      t += '<td class="hc ' + cl + '" data-d="' + d + '" data-h="' + h0 + '" title="' + (c ? c.nv + ' nhân viên rảnh, ' + c.gh + ' giường rảnh, ' + n + ' khách' : '') + '"><button type="button" class="lien" aria-label="' + TH[dow(d)] + ' ' + dmShort(d) + ' lúc ' + hm(h0) + ': ' + chu + '">' + chu + '</button></td>';
     });
     t += '</tr>';
   }
   t += '</tbody></table></div><p class="help">Mỗi ô là số nhân viên còn rảnh cả giờ đó. Chạm vào ô để xem ngày đó hoặc đặt lịch.</p>';
   $('lich-main').innerHTML = t;
 }
+/* giờ đặt khi chạm ô h0 của ngày d: giờ đầu tiên trong ô mà tiệm đã mở và chưa qua (ô đã qua hẳn thì giữ giờ đầu ô) */
+function gioTuO(d, h0) {
+  const mo = gioMo(d).mo, st = cfg().buoc || 15, lam = m => mo + Math.max(0, Math.ceil((m - mo) / st)) * st;
+  const m = d === today() ? lam(Math.max(h0, nowMin() + (cfg().truoc || 0))) : 0;
+  return m && m < h0 + 60 ? m : lam(h0);
+}
 /* ---------- danh sách ---------- */
 function lichBang(arr) {
   if (!arr.length) return '<p class="help">Không có lịch.</p>';
-  return '<div class="tbl-wrap"><table class="d"><thead><tr><th>Giờ</th><th>Khách</th><th>Dịch vụ</th><th>Nhân viên</th><th class="num">Thành tiền</th><th>Trạng thái</th></tr></thead><tbody>'
-    + arr.map(b => '<tr data-b="' + b.id + '" style="cursor:pointer"><td class="num">' + hm(b.bd) + '–' + hm(bkEnd(b)) + '</td><td><b>' + esc(khTen(b)) + '</b><br><small>' + esc((b.kh && b.kh.sdt) || '') + '</small></td><td>' + esc(dvNgan(b)) + '</td><td>' + esc(nvTen(b.nv)) + '</td><td class="num">' + d0(bkGia(b).tong) + '</td><td>' + ttBadge(b.tt) + '</td></tr>').join('')
+  return '<div class="tbl-wrap the-nho the-lich"><table class="d"><thead><tr><th>Giờ</th><th>Khách</th><th>Dịch vụ</th><th>Nhân viên</th><th class="num">Thành tiền</th><th>Trạng thái</th></tr></thead><tbody>'
+    + arr.map(b => '<tr data-b="' + esc(b.id) + '" style="cursor:pointer"><td class="num"><button type="button" class="lien" aria-label="Xem lịch ' + hm(b.bd) + ', ' + esc(khTen(b)) + '">' + hm(b.bd) + '–' + hm(bkEnd(b)) + '</button></td><td><b>' + esc(khTen(b)) + '</b><br><small class="nw">' + esc((b.kh && b.kh.sdt) || '') + '</small></td><td>' + esc(dvNgan(b)) + '</td><td>' + esc(nvTen(b.nv)) + '</td><td class="num">' + d0(bkGia(b).tong) + '</td><td>' + ttBadge(b.tt) + '</td></tr>').join('')
     + '</tbody></table></div>';
 }
 function lichDsView() {
-  const wk = monday(L.ngay); let t = '<div class="chips no-print">' + [['all', 'Tất cả'], ['dat', 'Đã đặt'], ['den', 'Đã đến'], ['lam', 'Đang làm'], ['xong', 'Hoàn thành'], ['huy', 'Huỷ / không đến']].map(x => '<span class="chip' + (L.loc === x[0] ? ' on' : '') + '" data-loc="' + x[0] + '" tabindex="0">' + x[1] + '</span>').join('') + '</div>';
+  const wk = monday(L.ngay); let t = '<div class="chips no-print">' + [['all', 'Tất cả'], ['dat', 'Đã đặt'], ['den', 'Đã đến'], ['lam', 'Đang làm'], ['xong', 'Hoàn thành'], ['huy', 'Huỷ / không đến']].map(x => '<span class="chip' + (L.loc === x[0] ? ' on' : '') + '" data-loc="' + x[0] + '" tabindex="0" role="button" aria-pressed="' + (L.loc === x[0]) + '">' + x[1] + '</span>').join('') + '</div>';
   const ds = []; for (let i = 0; i < 7; i++) ds.push(addDays(wk, i));
   let co = false;
   ds.forEach(d => {
@@ -172,6 +179,21 @@ function whyNgan(w) {
   if (/ngoài ca|không có ca|nghỉ phép/.test(w)) return 'ngoài ca';
   return 'kín';
 }
+/* Lịch "Đã đến" / "Đang làm" đang sửa: khách đã ở tiệm nên được giữ nguyên ngày giờ gốc dù giờ đó đã qua.
+   Lịch mới, lịch chưa đến và mọi giờ khác vẫn theo quy định cũ; trùng nhân viên, hết giường vẫn chặn. */
+const fGoc = f => { const b = f.id ? state.lich[f.id] : null; return b && (b.tt === 'den' || b.tt === 'lam') ? b : null; };
+/* luôn kiểm trên sổ hiện tại: lịch có thể vừa được khôi phục hoặc đồng bộ về, không nhớ kết quả cũ */
+function fKiem(f) {
+  const b = fGoc(f);
+  return kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id, lui: !!b && b.ngay === f.ngay && b.bd === f.bd });
+}
+/* các giờ của ngày d cho form, có thêm giờ gốc (nếu được giữ) để bỏ chọn rồi vẫn chọn lại được */
+function fGio(d) {
+  const f = L.form, b = fGoc(f), ds = dsGio({ ngay: d, dvs: f.dvs, nv: f.nv, boQua: f.id });
+  if (!b || b.ngay !== d) return ds;
+  const k = fKiem(Object.assign({}, f, { ngay: d, bd: b.bd }));
+  return ds.filter(x => x.bd !== b.bd).concat({ bd: b.bd, ok: k.ok, why: k.why }).sort((x, y) => x.bd - y.bd);
+}
 /* đọc lại các ô chữ trước khi vẽ lại form (đổi chế độ, chạm ô khác trên lịch…) */
 function fSync() {
   const f = L.form; if (!f) return;
@@ -185,8 +207,8 @@ function dvHay() {
   if (a.length < 6) vList().filter(r => !r.them && r.ph > 0 && a.indexOf(r.id) < 0).slice(0, 6 - a.length).forEach(r => a.push(r.id));
   return a.map(id => V[id]).filter(Boolean);
 }
-const svcBtn = (r, f) => '<button type="button" class="svc' + (f.dvs.indexOf(r.id) >= 0 ? ' on' : '') + (!(r.ph > 0) && !r.them ? ' zero' : '') + '" data-svc="' + r.id + '"><b>' + esc(r.ten) + '</b><span>' + (r.gb ? d0(r.gb) : 'chưa có giá') + (r.ph > 0 ? ' · ' + r.ph + ' phút' : (r.them ? ' · cộng thêm' : ' · chưa có thời lượng')) + '</span></button>';
-const nvChip = (id, ten, mau, f) => '<button type="button" class="nvc' + (f.nv === id ? ' on' : '') + '" data-nv="' + id + '" aria-pressed="' + (f.nv === id) + '">' + (mau ? '<span class="av" style="background:' + mau + '" aria-hidden="true">' + esc(chuCai(ten)) + '</span>' : '') + esc(ten) + '</button>';
+const svcBtn = (r, f) => '<button type="button" class="svc' + (f.dvs.indexOf(r.id) >= 0 ? ' on' : '') + (!(r.ph > 0) && !r.them ? ' zero' : '') + '" data-svc="' + esc(r.id) + '"><b>' + esc(r.ten) + '</b><span>' + (r.gb ? d0(r.gb) : 'chưa có giá') + (r.ph > 0 ? ' · ' + esc(r.ph) + ' phút' : (r.them ? ' · cộng thêm' : ' · chưa có thời lượng')) + '</span></button>';
+const nvChip = (id, ten, mau, f) => '<button type="button" class="nvc' + (f.nv === id ? ' on' : '') + '" data-nv="' + esc(id) + '" aria-pressed="' + (f.nv === id) + '">' + (mau ? '<span class="av" style="background:' + mau + '" aria-hidden="true">' + esc(chuCai(ten)) + '</span>' : '') + esc(ten) + '</button>';
 
 function renderForm() {
   const f = L.form, side = $('lich-side'), q = f.mode === 'nhanh';
@@ -203,7 +225,7 @@ function renderForm() {
       + '<button type="button" class="btn sm" data-f="all" style="margin-bottom:6px">Xem tất cả dịch vụ</button>');
   } else {
     o.push('<div class="lbl" style="margin-top:6px">Dịch vụ (chạm để chọn)</div>');
-    fGroups().forEach(gr => { o.push('<div class="svc-grp"><span class="lbl" style="font-size:11px">' + esc(gr.g) + '</span>' + gr.items.map(r => svcBtn(r, f)).join('') + '</div>'); });
+    fGroups().forEach(gr => { o.push('<div class="svc-grp"><span class="lbl" style="font-size:11.5px">' + esc(gr.g) + '</span>' + gr.items.map(r => svcBtn(r, f)).join('') + '</div>'); });
   }
   /* thời gian */
   if (q) {
@@ -239,7 +261,7 @@ function fNgayKQ(d) {
   const f = L.form;
   if (!gioMo(d)) return 'off';
   if (!f.dvs.length || !(dvTong(f.dvs).ph > 0)) return '';
-  return dsGio({ ngay: d, dvs: f.dvs, nv: f.nv, boQua: f.id }).some(x => x.ok) ? 'ok' : 'full';
+  return fGio(d).some(x => x.ok) ? 'ok' : 'full';
 }
 function fDays() {
   const f = L.form, box = $('f-days'); if (!box) return;
@@ -270,7 +292,7 @@ function fSlots() {
   if (!(dvTong(f.dvs).ph > 0)) { box.innerHTML = '<div class="note err">Dịch vụ đã chọn chưa có thời lượng nên chưa đặt được. Vào mục Dịch vụ để khai báo phút.</div>'; return; }
   if (!gioMo(f.ngay)) { box.innerHTML = '<div class="note warn">Tiệm nghỉ ngày này. Chọn ngày khác trong dải ngày phía trên.</div>'; return; }
   /* giờ đã qua trong hôm nay thì ẩn hẳn cho đỡ rối */
-  const ds = dsGio({ ngay: f.ngay, dvs: f.dvs, nv: f.nv, boQua: f.id }).filter(x => x.ok || x.why !== 'Giờ này đã qua.');
+  const ds = fGio(f.ngay).filter(x => x.ok || x.why !== 'Giờ này đã qua.');
   const co = ds.filter(x => x.ok).length, sn = fSomNhat();
   let h = '';
   if (sn) h += '<button type="button" class="early" data-f="early">' + ic('clock') + ' Giờ sớm nhất: <b>' + (sn.ngay === today() ? 'hôm nay' : sn.ngay === addDays(today(), 1) ? 'ngày mai' : TH[dow(sn.ngay)] + ' ' + dmShort(sn.ngay)) + ' lúc ' + hm(sn.bd) + '</b></button>';
@@ -287,8 +309,8 @@ function fGhost() {
   const f = L.form; if (!f || f.bd == null || L.view !== 'day' || f.ngay !== L.ngay) return;
   const h = gioMo(f.ngay); if (!h) return;
   let nv = f.nv;
-  if (!nv && f.dvs.length) { const k = kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: '', boQua: f.id }); if (k.ok) nv = chonNv(f.ngay, k.nvOk); }
-  const col = nv && document.querySelector('.tl .col[data-nv="' + nv + '"]'); if (!col) return;
+  if (!nv && f.dvs.length) { const k = fKiem(f); if (k.ok) nv = chonNv(f.ngay, k.nvOk); }
+  const col = nv && document.querySelector('.tl .col[data-nv="' + CSS.escape(nv) + '"]'); if (!col) return;
   const ph = dvTong(f.dvs).ph || (cfg().buoc || 15), px = PXH(), d = document.createElement('div');
   d.className = 'ghost'; d.style.top = Math.round((f.bd - h.mo) / 60 * px) + 'px'; d.style.height = Math.max(24, Math.round(ph / 60 * px)) + 'px';
   d.textContent = hm(f.bd) + ' · đang đặt'; col.appendChild(d);
@@ -300,7 +322,7 @@ function fSum() {
   if (f.dvs.length) {
     r = '<div class="sumbox"><div><span>Thời lượng</span><span>' + t.ph + ' phút' + (t.don ? ' + dọn ' + t.don : '') + (f.bd != null && t.ph ? ' (' + hm(f.bd) + ' → ' + hm(f.bd + t.ph) + ')' : '') + '</span></div>'
       + '<div><span>Dịch vụ</span><span>' + d0(g.goc) + '</span></div>'
-      + (g.kgv ? '<div style="color:var(--green)"><span>Khung giờ vàng −' + cfg().kgv.pct + '%</span><span>−' + d0(g.kgv) + '</span></div>' : '')
+      + (g.kgv ? '<div style="color:var(--green)"><span>Khung giờ vàng −' + esc(cfg().kgv.pct) + '%</span><span>−' + d0(g.kgv) + '</span></div>' : '')
       + (g.phuNam ? '<div><span>Phụ thu khách nam</span><span>+' + d0(g.phuNam) + '</span></div>' : '')
       + (g.giam ? '<div><span>Giảm thêm</span><span>−' + d0(g.giam) + '</span></div>' : '')
       + '<div class="tot"><span>Tổng cộng</span><span>' + d0(g.tong) + '</span></div></div>';
@@ -308,7 +330,7 @@ function fSum() {
   box.innerHTML = r;
   const res = $('f-res');
   if (res) {
-    if (f.bd != null && f.dvs.length) { const k = kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }); res.innerHTML = k.ok ? '<div class="alert al-good">Còn chỗ lúc ' + hm(f.bd) + ': ' + k.nvOk.length + ' nhân viên có thể nhận' + (f.nv ? '' : ' (sẽ giao cho ' + esc(nvTen(chonNv(f.ngay, k.nvOk))) + ')') + '.</div>' : '<div class="alert al-bad">' + esc(k.why) + '</div>'; }
+    if (f.bd != null && f.dvs.length) { const k = fKiem(f); res.innerHTML = k.ok ? '<div class="alert al-good">Còn chỗ lúc ' + hm(f.bd) + ': ' + k.nvOk.length + ' nhân viên có thể nhận' + (f.nv ? '' : ' (sẽ giao cho ' + esc(nvTen(chonNv(f.ngay, k.nvOk))) + ')') + '.</div>' : '<div class="alert al-bad">' + esc(k.why) + '</div>'; }
     else if (f.mode === 'nhanh' && f.qk != null && f.dvs.length && dvTong(f.dvs).ph > 0) res.innerHTML = '<div class="alert al-warn">Hôm nay không còn giờ trống từ lúc này. Thử “+1 giờ”, đổi nhân viên hoặc chuyển sang “Chọn ngày giờ”.</div>';
     else res.innerHTML = '';
   }
@@ -336,7 +358,7 @@ function goiYKhach(q) {
 }
 function fVeGoiY() {
   const box = $('f-goiy'), o = $('f-ten'); if (!box || !o) return;
-  box.innerHTML = GY.ds.map((c, i) => '<button type="button" tabindex="-1" role="option" id="gy-' + i + '" class="gy' + (i === GY.i ? ' on' : '') + '" aria-selected="' + (i === GY.i) + '" data-kh="' + c.id + '"><b>' + esc(c.ten) + '</b><span>' + esc(c.sdt || 'chưa có số') + '</span></button>').join('')
+  box.innerHTML = GY.ds.map((c, i) => '<button type="button" tabindex="-1" role="option" id="gy-' + i + '" class="gy' + (i === GY.i ? ' on' : '') + '" aria-selected="' + (i === GY.i) + '" data-kh="' + esc(c.id) + '"><b>' + esc(c.ten) + '</b><span>' + esc(c.sdt || 'chưa có số') + '</span></button>').join('')
     + (GY.them ? '<div class="help gy-more">Còn ' + GY.them + ' khách nữa, gõ thêm chữ để lọc.</div>' : '');
   o.setAttribute('aria-expanded', String(GY.ds.length > 0));
   if (GY.i >= 0) o.setAttribute('aria-activedescendant', 'gy-' + GY.i); else o.removeAttribute('aria-activedescendant');
@@ -378,7 +400,7 @@ function fLuu() {
   if (!f.ten && !f.sdt) { toast('Hãy nhập tên hoặc số điện thoại khách.', 'err'); $('f-ten').focus(); return; }
   if (!f.dvs.length) { toast('Chưa chọn dịch vụ.', 'err'); return; }
   if (f.bd == null) { toast('Chưa chọn giờ bắt đầu.', 'err'); return; }
-  const k = kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id });
+  const k = fKiem(f);
   if (!k.ok) { toast(k.why, 'err'); fSlots(); fSum(); return; }
   const nvId = f.nv || chonNv(f.ngay, k.nvOk), t = dvTong(f.dvs);
   const quen = khachCuaForm(f);
@@ -404,7 +426,7 @@ function renderChiTiet() {
   const g = bkGia(b), nv = nvById(b.nv), du = b.khId ? soDuThe(b.khId) : 0;
   const o = ['<div class="card" style="margin:0"><div class="c-head" style="margin-bottom:6px"><h3 style="margin:0">' + esc(khTen(b)) + '</h3><button class="btn sm ghost" data-c="close" aria-label="Đóng">' + ic('close') + '</button></div>'];
   o.push('<p style="margin:0 0 6px">' + ttBadge(b.tt) + ' &nbsp;' + ngayDai(b.ngay) + ' · <b>' + hm(b.bd) + '–' + hm(bkEnd(b)) + '</b></p>');
-  if (b.kh && b.kh.sdt) o.push('<p style="margin:0 0 6px"><a href="tel:' + esc(b.kh.sdt.replace(/\s/g, '')) + '">' + ic('user', 'sm') + ' ' + esc(b.kh.sdt) + '</a>' + (b.nguon ? ' · ' + esc(b.nguon) : '') + '</p>');
+  if (b.kh && b.kh.sdt) o.push('<p style="margin:0 0 6px"><a href="tel:' + esc(String(b.kh.sdt).replace(/\s/g, '')) + '">' + ic('user', 'sm') + ' ' + esc(b.kh.sdt) + '</a>' + (b.nguon ? ' · ' + esc(b.nguon) : '') + '</p>');
   o.push('<table class="d" style="margin:6px 0"><tbody>' + b.dvs.map(id => '<tr><td>' + esc(tenDv(id)) + '</td><td class="num">' + (V[id] ? d0(V[id].gb) : '') + '</td></tr>').join('') + '</tbody></table>');
   o.push('<div class="sumbox">' + (g.kgv ? '<div style="color:var(--green)"><span>Khung giờ vàng</span><span>−' + d0(g.kgv) + '</span></div>' : '') + (g.phuNam ? '<div><span>Phụ thu khách nam</span><span>+' + d0(g.phuNam) + '</span></div>' : '') + (g.giam ? '<div><span>Giảm thêm</span><span>−' + d0(g.giam) + '</span></div>' : '') + '<div class="tot"><span>Thành tiền</span><span>' + d0(g.tong) + '</span></div></div>');
   o.push('<p style="margin:0 0 6px"><span class="nvdot" style="background:' + nvMau(nv) + '"></span><b>' + esc(nvTen(b.nv)) + '</b>' + (b.nam ? ' · khách nam' : '') + '</p>');
@@ -444,7 +466,7 @@ function doiTT(st) {
 
 /* ---------- ô chọn ngày ---------- */
 function oNgay(id, v, label) {
-  return '<span class="dtbox">' + ic('cal') + '<span aria-hidden="true">' + TH[dow(v)] + ', ' + dmy(v) + '</span><input type="date" id="' + id + '" value="' + v + '"' + (label ? ' aria-label="' + label + '"' : '') + '></span>';
+  return '<span class="dtbox">' + ic('cal') + '<span aria-hidden="true">' + TH[dow(v)] + ', ' + dmy(v) + '</span><input type="date" id="' + id + '" value="' + esc(v) + '"' + (label ? ' aria-label="' + label + '"' : '') + '></span>';
 }
 
 /* ---------- sự kiện ---------- */
@@ -467,7 +489,7 @@ function oNgay(id, v, label) {
     if (t.closest('#lich-xls')) { xuatLichXls(); return; }
     if ((el = t.closest('[data-loc]'))) { L.loc = el.dataset.loc; renderLich(); return; }
     if ((el = t.closest('.mcell[data-d]'))) { L.ngay = el.dataset.d; L.view = 'day'; L._cuon = null; L.sel = null; L.form = null; renderLich(); return; }
-    if ((el = t.closest('.heat td.hc[data-d]'))) { const d = el.dataset.d, h0 = +el.dataset.h; L.ngay = d; L.view = 'day'; L._cuon = null; moForm({ ngay: d, bd: null }); return; }
+    if ((el = t.closest('.heat td.hc[data-d]'))) { const d = el.dataset.d, h0 = +el.dataset.h; L.ngay = d; L.view = 'day'; L._cuon = null; moForm({ ngay: d, bd: gioTuO(d, h0) }); return; }
     if ((el = t.closest('.bk[data-b], tr[data-b]'))) { L.form = null; L.pay = null; L.sel = el.dataset.b; L.ngay = state.lich[L.sel] ? state.lich[L.sel].ngay : L.ngay; renderLich(); return; }
     if ((el = t.closest('.tl .col[data-nv]'))) {
       const r = el.getBoundingClientRect(), h = gioMo(L.ngay); if (!h) return;
@@ -490,7 +512,7 @@ function oNgay(id, v, label) {
     if ((el = t.closest('[data-qk]'))) { const f = L.form; f.qk = +el.dataset.qk; fQuick(); L.ngay = f.ngay; fSync(); renderLich(); return; }
     if ((el = t.closest('.nvc[data-nv]'))) {
       const f = L.form; f.nv = el.dataset.nv; fSync();
-      const k = f.bd != null && f.dvs.length ? kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }) : null;
+      const k = f.bd != null && f.dvs.length ? fKiem(f) : null;
       if (k && !k.ok) f.bd = null;
       if (f.mode === 'nhanh') fQuick();
       renderForm(); fGhost(); return;
@@ -500,7 +522,7 @@ function oNgay(id, v, label) {
       const f = L.form, i = f.dvs.indexOf(el.dataset.svc);
       if (i >= 0) f.dvs.splice(i, 1); else f.dvs.push(el.dataset.svc);
       el.classList.toggle('on', i < 0);
-      const k = f.bd != null ? kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }) : null;
+      const k = f.bd != null ? fKiem(f) : null;
       if (k && !k.ok) f.bd = null;
       if (f.mode === 'nhanh') fQuick();
       fSlots(); fSum(); fGhost(); return;
@@ -541,18 +563,18 @@ function oNgay(id, v, label) {
     if (t.id === 'lich-dt') { if (t.value) { L.ngay = t.value; L.sel = null; L.form = null; renderLich(); } return; }
     if (!f) return;
     if (t.id === 'f-ngay') { if (t.value) { f.ngay = t.value; L.ngay = t.value; f.bd = null; L.sel = null; renderLich(); } }
-    else if (t.id === 'f-nv') { f.nv = t.value; const k = f.bd != null ? kiemTra({ ngay: f.ngay, bd: f.bd, dvs: f.dvs, nv: f.nv, boQua: f.id }) : null; if (k && !k.ok) f.bd = null; fSlots(); fSum(); }
+    else if (t.id === 'f-nv') { f.nv = t.value; const k = f.bd != null ? fKiem(f) : null; if (k && !k.ok) f.bd = null; fSlots(); fSum(); }
     else if (t.id === 'f-nam') { f.nam = t.checked ? 1 : 0; fSum(); }
     else if (t.id === 'f-nguon') f.nguon = t.value;
     else if (t.id === 'f-sdt') { f.sdt = t.value.trim(); const k = timKhachSdt(f.sdt); if (k && !$('f-ten').value.trim()) { $('f-ten').value = k.ten; f.ten = k.ten; } fKhach(); }
     else if (t.id === 'f-ten') f.ten = t.value.trim();
   });
-  sec.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chip[data-loc]')) { e.preventDefault(); e.target.click(); } });
+  sec.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chip[data-loc], .tl .bk[data-b]')) { e.preventDefault(); e.target.click(); } });
 })();
 function xuatLichXls() {
   const wk = monday(L.ngay), rows = [['Ngày', 'Giờ bắt đầu', 'Giờ xong', 'Khách', 'SĐT', 'Dịch vụ', 'Nhân viên', 'Thành tiền', 'Trạng thái', 'Nguồn', 'Ghi chú']];
   const ds = []; for (let i = 0; i < 7; i++) ds.push(addDays(wk, i));
-  ds.forEach(d => lichNgay(d).forEach(b => rows.push([dmy(b.ngay), hm(b.bd), hm(bkEnd(b)), khTen(b), (b.kh && b.kh.sdt) || '', dvNgan(b), nvTen(b.nv), bkGia(b).tong, TT[b.tt].t, b.nguon || '', b.ghi || ''])));
+  ds.forEach(d => lichNgay(d).forEach(b => rows.push([dmy(b.ngay), hm(b.bd), hm(bkEnd(b)), khTen(b), (b.kh && b.kh.sdt) || '', dvNgan(b), nvTen(b.nv), bkGia(b).tong, TT[b.tt] ? TT[b.tt].t : b.tt, b.nguon || '', b.ghi || ''])));
   XLS(xlsName('Lich tuan ' + dmShort(ds[0]).replace('/', '-')), [{ name: 'Lich tuan', rows: rows }]);
 }
 

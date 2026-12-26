@@ -2,6 +2,8 @@
 /* Động cơ đặt lịch: ca làm, giường, giá, xung đột */
 /* ================= ĐỘNG CƠ ĐẶT LỊCH ================= */
 const HOLD = b => b.tt !== 'huy' && b.tt !== 'vang';
+/* thứ tự theo ngày rồi tới giờ, so bằng số (ghép chuỗi thì 16:40 = 1000 phút đứng trước 10:00 = 600 phút) */
+const theoGio = (a, b) => a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : a.bd - b.bd;
 const nvAll = () => state.nv;
 const nvById = id => state.nv.find(n => n.id === id) || null;
 const nvActive = () => state.nv.filter(n => !n.off);
@@ -51,14 +53,24 @@ function tinhGia(o) {
   }
   const phuNam = o.nam ? (c.phuNam || 0) : 0;
   const giam = Math.max(0, o.giam || 0);
-  return { goc: goc, kgv: kgv, kgvAp: kgvAp, phuNam: phuNam, giam: giam, tong: Math.max(0, goc - kgv + phuNam - giam) };
+  /* dv = giá niêm yết từng dịch vụ lúc đặt (cùng thứ tự với dvs), để sau này đổi giá thì báo cáo cũ không đổi theo */
+  return { goc: goc, kgv: kgv, kgvAp: kgvAp, phuNam: phuNam, giam: giam, tong: Math.max(0, goc - kgv + phuNam - giam), dv: (o.dvs || []).map(id => V[id] ? V[id].gb || 0 : 0) };
 }
 const bkGia = b => b.gia && typeof b.gia === 'object' ? b.gia : tinhGia(b);
+/* giá niêm yết từng dịch vụ của một lịch. Lịch cũ chỉ lưu tổng niêm yết thì chia tổng đó theo tỉ lệ giá hiện tại (một dịch vụ: đúng bằng tổng) */
+function giaNiemYet(b) {
+  const g = bkGia(b), ds = b.dvs || [];
+  if (Array.isArray(g.dv) && g.dv.length === ds.length) return g.dv;
+  const ht = ds.map(id => V[id] ? V[id].gb || 0 : 0), t = ht.reduce((s, x) => s + x, 0);
+  let con = typeof g.goc === 'number' ? g.goc : t;
+  const tong = con;
+  return ht.map((x, i) => { const v = i === ds.length - 1 ? con : Math.round(t ? tong * x / t : tong / ds.length); con -= v; return v; });
+}
 const hoaHongBk = (b, nv) => nv ? Math.round((bkGia(b).tong || 0) * (nv.hh || 0) / 100) + (nv.hhLuot || 0) : 0;
 
 /* ---- KIỂM TRA SỨC CHỨA: lõi của việc "đã đủ người thì không cho đặt thêm" ---- */
 /* o = {ngay, bd, dvs, nv (id cụ thể hoặc ''), boQua (id lịch đang sửa), lui (cho phép ghi lịch đã qua)} */
-function kiemTra(o) {
+function kiemTra(o, ldn) {
   const c = cfg(), t = dvTong(o.dvs);
   if (!t.its.length) return { ok: false, why: 'Chưa chọn dịch vụ.', nvOk: [] };
   if (!(t.ph > 0)) return { ok: false, why: 'Dịch vụ đã chọn chưa có thời lượng. Hãy khai báo ở mục Dịch vụ.', nvOk: [] };
@@ -73,7 +85,7 @@ function kiemTra(o) {
     if (o.ngay === td && o.bd < nowMin() + (c.truoc || 0)) return { ok: false, why: 'Cần đặt trước ít nhất ' + c.truoc + ' phút.', nvOk: [] };
     if (c.xa > 0 && o.ngay > addDays(td, c.xa)) return { ok: false, why: 'Chỉ nhận đặt trước tối đa ' + c.xa + ' ngày.', nvOk: [] };
   }
-  const trongNgay = lichNgay(o.ngay).filter(b => HOLD(b) && b.id !== o.boQua);
+  const trongNgay = (ldn !== undefined ? ldn : lichNgay(o.ngay)).filter(b => HOLD(b) && b.id !== o.boQua);
   /* nhân viên khả dụng */
   const lyDo = {}, nvOk = [];
   nvActive().forEach(n => {
@@ -107,15 +119,17 @@ function kiemTra(o) {
 }
 /* chọn tự động: nhân viên ít lịch nhất trong ngày */
 function chonNv(ngay, nvOk) {
-  const dem = id => lichNgay(ngay).filter(b => HOLD(b) && b.nv === id).length;
+  const ldn = lichNgay(ngay);
+  const dem = id => ldn.filter(b => HOLD(b) && b.nv === id).length;
   return nvOk.slice().sort((a, b) => dem(a) - dem(b) || state.nv.indexOf(nvById(a)) - state.nv.indexOf(nvById(b)))[0] || '';
 }
 /* các giờ bắt đầu trong ngày, đánh dấu còn / hết chỗ */
 function dsGio(o) {
   const h = gioMo(o.ngay); if (!h) return [];
+  const ldn = lichNgay(o.ngay);
   const out = [], step = cfg().buoc || 15;
   for (let t = h.mo; t < h.dong; t += step) {
-    const r = kiemTra(Object.assign({}, o, { bd: t }));
+    const r = kiemTra(Object.assign({}, o, { bd: t }), ldn);
     out.push({ bd: t, ok: r.ok, why: r.why });
   }
   return out;
@@ -142,7 +156,16 @@ function conTrong(ngay, t0, t1) {
 
 /* ---- khách hàng & thẻ nạp ---- */
 const khList = () => Object.keys(state.khach).map(k => state.khach[k]);
-const timKhachSdt = sdt => { const s = String(sdt || '').replace(/\D/g, ''); return s ? khList().find(k => String(k.sdt || '').replace(/\D/g, '') === s) || null : null; };
+const chuSo = s => String(s || '').replace(/\D/g, '');
+/* số điện thoại về một dạng để so sánh: +84 / 0084 / 84 đứng đầu đổi thành 0. Chỉ dùng khi so, không sửa số đã lưu */
+function soSdt(s) {
+  const d = chuSo(s).replace(/^0084/, '84');
+  return /^84/.test(d) && (/^\s*\(?\s*(\+|0\s*0)/.test(String(s)) || /^840?\d{9,10}$/.test(d)) ? '0' + d.slice(2).replace(/^0/, '') : d;
+}
+/* q là một phần hoặc cả số điện thoại đang tìm */
+const khopSdt = (sdt, q) => { const a = chuSo(q), b = soSdt(q), i = soSdt(sdt).indexOf(b); return !!a && (chuSo(sdt).indexOf(a) >= 0 || (a === b ? i >= 0 : i === 0)); };
+/* ưu tiên số trùng y nguyên, rồi mới tới số khác cách viết */
+const timKhachSdt = sdt => { const a = chuSo(sdt), s = soSdt(sdt), ds = khList(); return a ? ds.find(k => chuSo(k.sdt) === a) || ds.find(k => soSdt(k.sdt) === s) || null : null; };
 function soDuThe(khId) {
   return state.the.filter(t => t.kh === khId).reduce((s, t) => s + (t.loai === 'nap' ? (t.so || 0) + (t.tang || 0) : -(t.so || 0)), 0);
 }
@@ -169,6 +192,7 @@ function datTrangThai(id, tt, extra) {
       state.the.push({ id: uid('t'), kh: b.khId, loai: 'dung', so: tong, tang: 0, lich: b.id, ngay: today() });
     }
     const nv = nvById(b.nv);
+    if (b.gia && typeof b.gia === 'object') b.gia.dv = giaNiemYet(b); /* lịch đặt từ bản cũ: chốt giá từng dịch vụ lúc thu tiền */
     b.pt = pt; b.tip = (extra && extra.tip) || 0;
     b.thu = { gia: tong, hoaHong: hoaHongBk(b, nv), tip: b.tip, pt: pt, luc: new Date().toISOString() };
   }
@@ -185,7 +209,7 @@ function quetXungDot() {
     const r = kiemTra({ ngay: b.ngay, bd: b.bd, dvs: b.dvs, nv: b.nv, boQua: b.id, lui: true });
     if (!r.ok) out.push({ b: b, why: r.why });
   });
-  return out.sort((a, b) => (a.b.ngay + a.b.bd) < (b.b.ngay + b.b.bd) ? -1 : 1);
+  return out.sort((a, b) => theoGio(a.b, b.b));
 }
 
 

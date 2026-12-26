@@ -21,7 +21,7 @@ function bindP(root, gocFn, onSave) {
   });
 }
 const optList = (arr, cur) => arr.map(x => '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
-const inP = (label, p, val, t, extra) => '<div class="fld"><label class="lbl">' + label + '</label><input data-p="' + p + '" data-t="' + t + '" value="' + esc(t === 'm' ? fmtMoney(val) : (t === 'p' || t === 'n') ? (val ? String(val).replace('.', ',') : '') : val) + '" ' + (extra || '') + '></div>';
+const inP = (label, p, val, t, extra) => '<div class="fld"><label class="lbl" for="ip-' + esc(p) + '">' + label + '</label><input id="ip-' + esc(p) + '" data-p="' + esc(p) + '" data-t="' + t + '" value="' + esc(t === 'm' ? fmtMoney(val) : (t === 'p' || t === 'n') ? (val ? String(val).replace('.', ',') : '') : val) + '" ' + (extra || '') + '></div>';
 function canhBaoXungDot() {
   const n = quetXungDot().length;
   if (n) toast('Có ' + n + ' lịch đang vướng thay đổi này. Xem danh sách đỏ ở trang Lịch đặt.', 'err', { label: 'Xem lịch', fn: () => go('lich') });
@@ -29,7 +29,7 @@ function canhBaoXungDot() {
 function capNhatThuongHieu() {
   const c = cfg();
   const ph = $('sb-ph'); if (ph) { ph.textContent = c.sdt; ph.href = 'tel:' + String(c.sdt).replace(/\s/g, ''); }
-  const fb = $('sb-fb'); if (fb) fb.href = c.fb || '#';
+  const fb = $('sb-fb'); if (fb) fb.href = linkWeb(c.fb) || '#';
 }
 
 function gioTomTat() {
@@ -43,9 +43,9 @@ function gioTomTat() {
 /* ---------------- Tìm kiếm toàn cục ---------------- */
 
 /* Hàm nhỏ dùng chung giữa nhiều trang */
-const ttBadge = tt => '<span class="tag ' + (TT[tt] ? TT[tt].c : '') + '">' + (TT[tt] ? TT[tt].t : tt) + '</span>';
+const ttBadge = tt => '<span class="tag ' + (TT[tt] ? TT[tt].c : '') + '">' + (TT[tt] ? TT[tt].t : esc(tt)) + '</span>';
 const tenDv = id => V[id] ? V[id].ten : '(dịch vụ đã xoá)';
 const dvNgan = b => (b.dvs || []).map(tenDv).join(' + ');
 const nvTen = id => { const n = nvById(id); return n ? n.ten : '—'; };
-const nvMau = n => n && n.mau ? n.mau : '#999';
+const nvMau = n => n && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(n.mau) ? n.mau : '#999';
 const nhOrder = list => { const a = []; list.forEach(r => { if (a.indexOf(r.nh) < 0) a.push(r.nh); }); return a; };
